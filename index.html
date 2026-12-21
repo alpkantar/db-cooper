@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D.B. Cooper: The Man Who Vanished</title>
+<meta name="description" content="A scrolling presentation in three parts about the 1971 D.B. Cooper hijacking, the only unsolved airplane hijacking in American history.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Special+Elite&display=swap">
+<style>
+/* DIRECTION: a true-crime documentary in three parts (4 + 3 + 4 slides), styled as an FBI case file.
+   TYPE: Fraunces (display), IBM Plex Sans (body), IBM Plex Mono (file labels), Special Elite (the typed note only).
+   COLOUR: ink #101116, paper #EDE5D3, amber #E0A43A, stamp red #C8362B.
+   MOTION: GSAP + ScrollTrigger, SplitText, DrawSVG, MotionPath, ScrambleText (the allotr.xyz stack), plus two canvas
+   backgrounds (case web, rain) that follow the mouse. Each slide plays its timeline once on entry; loops run only while
+   visible. All content is fully visible without JS and with reduced motion. */
+:root{
+  color-scheme:dark;
+  --ink:#101116;--ink-2:#171920;--ink-3:#20232c;--line:#2c2f39;
+  --paper:#EDE5D3;--paper-2:#E2D8C2;
+  --amber:#E0A43A;--amber-d:#8A5A12;--red:#C8362B;--red-l:#E86A5E;
+  --text:#F1ECE2;--soft:#BDB7AB;--mute:#7F8695;--dark:#1A1B20;--gray:#4A4C55;
+  --display:'Fraunces',Georgia,serif;--sans:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --pad:clamp(20px,6vw,96px);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y mandatory}
+body{margin:0;background:var(--ink);color:var(--text);font:18px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(40px,5.4vw,82px);font-variation-settings:'opsz' 144;margin-bottom:clamp(22px,4vh,44px)}
+h2 em{font-style:italic;font-weight:400;color:var(--amber)}
+.paper h2 em{color:var(--amber-d)}
+h3{font-size:clamp(22px,2.1vw,30px);font-variation-settings:'opsz' 72}
+p{margin:0}
+b{font-weight:600}
+
+body::after{content:"";position:fixed;inset:-50%;z-index:50;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1.2s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+
+.scr{min-height:100svh;scroll-snap-align:start;display:flex;align-items:center;padding:clamp(84px,11vh,120px) var(--pad) clamp(64px,8vh,96px);position:relative;overflow:hidden}
+.scr:not(.paper):not(.amberbg)::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.55))}
+.wrap{width:100%;max-width:1280px;margin:0 auto;position:relative;z-index:1}
+.paper{background:var(--paper);color:var(--dark)}
+.amberbg{background:var(--amber);color:var(--dark)}
+canvas.bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+.partno{position:absolute;right:-.04em;bottom:-.2em;z-index:0;pointer-events:none;font:700 clamp(260px,38vw,620px)/1 var(--display);font-style:italic;color:transparent;-webkit-text-stroke:1.5px rgba(224,164,58,.16);letter-spacing:-.06em}
+.paper .partno{-webkit-text-stroke-color:rgba(138,90,18,.18)}
+
+.tag{display:flex;align-items:center;gap:14px;font:500 clamp(12px,1vw,14px)/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:20px}
+.tag i{font-style:normal;color:var(--mute)}
+.tag::after{content:"";flex:0 0 clamp(40px,8vw,120px);height:1px;background:currentColor;opacity:.5}
+.paper .tag{color:var(--amber-d)}.paper .tag i{color:var(--gray)}
+.amberbg .tag,.amberbg .tag i{color:var(--dark)}
+
+.lead{font-size:clamp(18px,1.6vw,23px);line-height:1.5;color:var(--soft);max-width:32em;text-wrap:pretty}
+.paper .lead{color:var(--gray)}
+.lead+.lead{margin-top:16px}
+.lead b{color:var(--text)}.paper .lead b{color:var(--dark)}
+.am{color:var(--amber)}.paper .am{color:var(--amber-d);font-weight:600}
+.split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(32px,5.5vw,96px);align-items:center}
+.label{font:500 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.paper .label{color:var(--gray)}
+
+.stamp{display:inline-block;font:700 clamp(16px,1.8vw,26px)/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--red);border:3px solid currentColor;padding:10px 16px 9px;transform:rotate(-7deg);
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+#bar{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--amber);z-index:40;transform-origin:0 50%;transform:scaleX(0)}
+#part{position:fixed;left:clamp(16px,2vw,28px);top:18px;z-index:40;font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);mix-blend-mode:difference;white-space:nowrap}
+#part b{color:#fff;font-weight:500}
+#count{position:fixed;left:clamp(16px,2vw,28px);bottom:clamp(14px,2vh,24px);z-index:40;font:500 13px var(--mono);letter-spacing:.14em;color:var(--mute);mix-blend-mode:difference}
+#count b{color:#fff;font-weight:500;display:inline-block}
+#spot{position:fixed;left:0;top:0;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%;background:radial-gradient(circle,rgba(224,164,58,.07) 0%,rgba(224,164,58,0) 62%);pointer-events:none;z-index:30;mix-blend-mode:screen}
+#dots{position:fixed;right:clamp(12px,1.6vw,24px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;z-index:40}
+#dots button{position:relative;width:28px;height:20px;border:0;background:none;padding:0;cursor:pointer}
+#dots button.gap{margin-top:14px}
+#dots button::before{content:"";position:absolute;right:6px;top:50%;width:10px;height:2px;background:var(--mute);transition:width .3s,background .3s}
+#dots button.on::before{width:22px;background:var(--amber)}
+#dots button span{position:absolute;right:36px;top:50%;transform:translateY(-50%);white-space:nowrap;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text);background:var(--ink-3);padding:5px 8px;opacity:0;pointer-events:none;transition:opacity .2s}
+#dots button:hover span,#dots button:focus-visible span{opacity:1}
+#dots button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#hint{position:fixed;right:clamp(16px,2vw,28px);bottom:clamp(14px,2vh,24px);z-index:40;font:12px var(--mono);letter-spacing:.08em;color:var(--mute);mix-blend-mode:difference}
+#hint kbd{font:inherit;border:1px solid currentColor;padding:1px 5px;margin:0 2px}
+@media (max-width:760px){#dots,#hint,#part{display:none}}
+
+.notes{display:none;margin-top:24px;padding:16px 20px;background:rgba(0,0,0,.55);font-size:16px;line-height:1.55;color:var(--text);max-width:56em;border-top:1px solid var(--amber);position:relative;z-index:2}
+.notes p+p{margin-top:10px}
+.paper .notes,.amberbg .notes{background:rgba(255,255,255,.55);color:var(--dark);border-color:currentColor}
+body.shownotes .notes{display:block}
+
+@media (max-width:860px){.split{grid-template-columns:1fr!important}}
+
+/* three.js stages: hidden until a scene starts; then the 2D version of that drawing is hidden */
+.stage3d{display:none;position:relative;width:100%}
+#jet3d{aspect-ratio:16/10}
+#map3d{aspect-ratio:5/6;max-height:70vh}
+.has3d .stage3d{display:block}
+.stage3d canvas,.bg3d canvas{display:block;width:100%;height:100%}
+.bg3d{position:absolute;inset:0;z-index:0;pointer-events:none}
+.lbl3d{position:absolute;left:0;top:0;margin:-6px 0 0 6px;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text);white-space:nowrap;pointer-events:none;will-change:transform;text-shadow:0 1px 6px #000}
+.lbl3d.am{color:var(--amber)}.lbl3d.red{color:var(--red-l)}.lbl3d.dim{color:var(--mute)}
+#orders.has3d .jet svg,#jump.has3d .map svg,#money.has3d #bills,#close.has3d canvas[data-rain]{display:none}
+#jump.has3d .map .cap{margin-top:0}
+#jet3d canvas{-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
+#case3d{aspect-ratio:6/5}
+#case3d canvas{-webkit-mask-image:radial-gradient(closest-side,#000 68%,transparent 100%);mask-image:radial-gradient(closest-side,#000 68%,transparent 100%)}
+#note.has3d .case svg,#clues.has3d .clue svg{display:none}
+.mini3d{width:100%}#tie3d{aspect-ratio:4/5}#chute3d{aspect-ratio:1}
+.q3d{position:absolute;right:4px;bottom:-4px;font:italic 400 32px/1 var(--display);color:var(--amber);pointer-events:none}
+.smoke18 path{opacity:0;animation:smk 3.4s ease-out infinite;transform-box:fill-box;transform-origin:50% 100%}.smoke18 path+path{animation-delay:1.7s}
+@keyframes smk{0%{opacity:0;transform:translateY(6px) scale(.7)}30%{opacity:.75}100%{opacity:0;transform:translateY(-24px) scale(1.2)}}
+.rec{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e5484d;margin-right:8px;vertical-align:1px;animation:rec 1.2s steps(1) infinite}@keyframes rec{50%{opacity:.15}}
+.camflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
+.stripbox{position:relative;margin-bottom:10px}.stripbox .strip{margin-bottom:0}
+.sweep{position:absolute;top:-6px;bottom:-6px;left:0;width:3px;background:var(--red);box-shadow:0 0 14px 2px rgba(200,54,43,.55);opacity:0;pointer-events:none}
+.strip i.hit{animation:hitp 1.8s ease-in-out 3.5s infinite}@keyframes hitp{50%{box-shadow:0 0 0 3px rgba(200,54,43,.3)}}
+.legrow{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:18px;align-items:center}
+.legfx{display:block;width:100%;height:auto;overflow:visible}
+.legfx .stair{transform-box:view-box;transform-origin:84px 23px;animation:stair 4s ease-in-out infinite}
+.legfx .vane{transform-box:view-box;transform-origin:124px 11px;animation:vane 4s ease-in-out infinite}
+@keyframes stair{0%,10%{transform:rotate(0)}25%{transform:rotate(17deg)}34%{transform:rotate(17deg)}44%,100%{transform:rotate(0)}}
+@keyframes vane{0%,26%{transform:rotate(-95deg)}36%,86%{transform:rotate(0)}96%,100%{transform:rotate(-95deg)}}
+.legfx .wind path{stroke-dasharray:14 40;animation:wind 1.4s linear infinite}@keyframes wind{to{stroke-dashoffset:-54}}
+.legfx .bag{animation:bag 3.6s linear infinite}@keyframes bag{from{transform:translateX(-24px)}to{transform:translateX(140px)}}
+.legfx .xray{animation:xray 3.6s linear infinite}@keyframes xray{0%,36%{opacity:0}44%,56%{opacity:.3}64%,100%{opacity:0}}
+.legfx .led{animation:led 3.6s steps(1) infinite}@keyframes led{0%,44%{fill:#7F8695}45%,62%{fill:#4cc38a}63%{fill:#7F8695}}
+.legfx .belt{stroke-dasharray:3 5;animation:wind .6s linear infinite}
+@media (prefers-reduced-motion:reduce){.legfx *,.smoke18 path,.rec,.strip i.hit{animation:none!important}}
+#map3d canvas{-webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent 100%);mask-image:radial-gradient(closest-side,#000 80%,transparent 100%)}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<p id="part" aria-hidden="true"><b>Part I</b> · <span>The Man in Seat 18C</span></p>
+<nav id="dots" aria-label="Slides"></nav>
+<p id="count" aria-hidden="true"><b>01</b> / 11</p>
+<p id="hint"><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>N</kbd> notes · <kbd>F</kbd> full screen</p>
+
+<!-- ===================== PART I: THE MAN IN SEAT 18C ===================== -->
+
+<!-- 01 COVER -->
+<style>
+#cover{background:radial-gradient(80% 70% at 75% 45%,#1c1f29 0%,var(--ink) 70%)}
+#cover .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
+#cover h1{font-size:clamp(72px,11.5vw,184px);font-weight:600;line-height:.86;letter-spacing:-.045em;font-variation-settings:'opsz' 144}
+#cover h1 .sub{display:block;font-style:italic;font-weight:300;font-size:.36em;letter-spacing:-.01em;color:var(--amber);margin-top:.35em;line-height:1.05}
+#cover .line{font-size:clamp(17px,1.5vw,21px);color:var(--soft);margin-top:24px;max-width:28em}
+.chapters{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,24px);max-width:640px}
+.chapters li{border-top:1px solid var(--line);padding-top:12px}
+.chapters b{display:block;font:500 13px var(--mono);letter-spacing:.16em;color:var(--amber);margin-bottom:6px}
+.chapters span{font:400 clamp(15px,1.3vw,18px)/1.3 var(--display);color:var(--text)}
+.portrait{position:relative;margin:0;justify-self:end;width:min(100%,340px)}
+.portrait .frame{position:relative;overflow:hidden;background:#000}
+.portrait img{display:block;width:100%;height:auto;filter:grayscale(1) contrast(1.08) sepia(.18)}
+.portrait .scan{position:absolute;left:0;right:0;top:0;height:2px;background:var(--amber);box-shadow:0 0 18px 4px rgba(224,164,58,.55);opacity:0}
+.portrait figcaption{display:flex;justify-content:space-between;font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:12px}
+.portrait .stamp{position:absolute;left:-14%;bottom:16%;background:rgba(16,17,22,.6);font-size:clamp(20px,2.4vw,34px)}
+.corner{position:absolute;width:18px;height:18px;border:2px solid var(--amber)}
+.corner.tl{top:-8px;left:-8px;border-right:0;border-bottom:0}.corner.br{bottom:26px;right:-8px;border-left:0;border-top:0}
+@media (max-width:860px){#cover .wrap{grid-template-columns:1fr}.portrait{justify-self:start;width:min(70%,260px)}.portrait .stamp{left:auto;right:-20%}.chapters{grid-template-columns:1fr}}
+</style>
+<section class="scr" id="cover" data-name="Cover" data-part="0">
+<canvas class="bg" data-web aria-hidden="true"></canvas>
+<div class="wrap">
+<div class="copy">
+<p class="tag" data-rv>Case <span id="caseNo">164-2111</span> <i>· NORJAK · Unsolved</i></p>
+<h1 data-split>D.B. Cooper<span class="sub">The man who vanished</span></h1>
+<p class="line" data-rv>Portland, Oregon. November 24, 1971, the day before Thanksgiving. Somewhere in the airport crowd is a man about to commit one of the most famous crimes in American history.</p>
+<ol class="chapters" data-rv>
+<li><b>I</b><span>The Man in Seat 18C</span></li>
+<li><b>II</b><span>The Jump into the Dark</span></li>
+<li><b>III</b><span>The Mystery That Never Ends</span></li>
+</ol>
+<div class="notes"><p><b>Part 1 · ≈2.5–3 min</b></p><p>Imagine you are at an airport. It is the afternoon of November 24th, 1971, the day before Thanksgiving. Everyone is in a hurry to get home to their families. And somewhere in that crowd is a man who is about to commit one of the most famous crimes in American history.</p></div>
+</div>
+<figure class="portrait">
+<span class="corner tl"></span><span class="corner br"></span>
+<div class="frame"><img src="sketch-glasses.jpg" alt="FBI composite sketch of D.B. Cooper wearing dark sunglasses" width="264" height="426"><span class="scan"></span></div>
+<figcaption><span>FBI composite</span><span>1971</span></figcaption>
+<span class="stamp" id="unsolved">Unsolved</span>
+</figure>
+</div>
+</section>
+
+<!-- 02 DAN COOPER -->
+<style>
+#passenger .split{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr)}
+.idcard{display:grid;grid-template-columns:120px minmax(0,1fr);gap:22px;background:#F7F1E3;padding:18px;max-width:600px;margin-top:clamp(22px,4vh,36px);box-shadow:0 1px 0 #d6cbb2,0 18px 40px -18px rgba(60,40,10,.45);transform:rotate(-1deg)}
+.idcard img{display:block;width:100%;height:auto;filter:grayscale(1) contrast(1.05) sepia(.25)}
+.idcard dl{margin:0;display:grid;gap:12px;align-content:start}
+.idcard dt{font:10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--gray)}
+.idcard dd{margin:3px 0 0;font:500 clamp(17px,1.5vw,21px)/1.2 var(--mono);color:var(--dark)}
+.idcard .gave{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.idcard .press{font:600 clamp(26px,2.6vw,38px)/1 var(--display);color:var(--red);letter-spacing:-.01em}
+.idcard small{display:block;font:12px/1.45 var(--sans);color:var(--gray);margin-top:6px;max-width:30em}
+.seatmap{justify-self:center;width:100%;max-width:230px}
+.seatmap svg{display:block;width:100%;height:auto;max-height:66vh}
+.seatmap .label{text-align:center;margin-top:10px}
+@media (max-width:860px){.seatmap{max-width:180px;justify-self:start}}
+</style>
+<section class="scr paper" id="passenger" data-name="Dan Cooper" data-part="0">
+<div class="wrap">
+<p class="tag" data-rv>I.2 <i>· Northwest Orient counter · Portland</i></p>
+<div class="split">
+<div>
+<h2 data-split>A man who called himself <em>Dan Cooper</em></h2>
+<p class="lead" data-rv>Dark suit, white shirt, black clip-on tie, sunglasses. He looks like any businessman. He pays <span class="am">$20 in cash</span> for a one-way ticket to Seattle.</p>
+<p class="lead" data-rv>He boards <b>Flight 305</b>, takes <b>seat 18C</b> in the last row, orders a bourbon and soda and calmly lights a cigarette.</p>
+<div class="idcard" data-rv>
+<img src="sketch-plain.jpg" alt="FBI composite sketch of the passenger without sunglasses" width="322" height="426">
+<dl>
+<div><dt>Name he gave</dt><dd class="gave">DAN COOPER</dd></div>
+<div><dt>Name in the press</dt><dd class="press" id="dbname">D.B. Cooper</dd><small>A reporter got the name wrong. That mistake made him a legend.</small></div>
+</dl>
+</div>
+</div>
+<figure class="seatmap" style="margin:0" data-rv>
+<svg viewBox="0 0 200 640" role="img" aria-label="Seat map of the Boeing 727 cabin with seat 18C in the last row highlighted">
+  <path id="fuse" d="M100 8C142 8 160 62 160 124V598C160 624 140 634 100 634 60 634 40 624 40 598V124C40 62 58 8 100 8Z" fill="none" stroke="#8a7d63" stroke-width="2"/>
+  <path d="M82 52 100 44 118 52" fill="none" stroke="#8a7d63" stroke-width="2"/>
+  <g id="seats"></g>
+  <g id="seat18c"><rect x="78" y="577" width="16" height="16" rx="3" fill="#C8362B"/><circle cx="86" cy="585" r="13" fill="none" stroke="#C8362B" stroke-width="2" class="pulse"/></g>
+  <g class="smoke18" fill="none" stroke="#8a7d63" stroke-width="1.4" stroke-linecap="round"><path d="M90 572c-5-6 5-10 0-16s5-10 0-16"/><path d="M85 574c-4-5 4-9 0-14s4-9 0-14"/></g>
+  <text x="20" y="590" font-family="IBM Plex Mono,monospace" font-size="11" fill="#4A4C55">18</text>
+  <text x="86" y="618" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#C8362B">18C</text>
+</svg>
+<figcaption class="label">Flight 305 · Boeing 727<br>Last row, aisle</figcaption>
+</figure>
+</div>
+<div class="notes"><p>He walks up to the Northwest Orient counter in Portland, Oregon. Dark suit, white shirt, black clip-on tie, sunglasses. He looks like any businessman. He pays twenty dollars in cash for a one-way ticket to Seattle and gives his name: Dan Cooper. Later, a reporter got the name wrong and called him “D.B. Cooper.” That mistake made him a legend.</p><p>He boards Flight 305 and takes seat 18C, the last row. He orders a bourbon and soda and calmly lights a cigarette.</p></div>
+</div>
+</section>
+
+<!-- 03 THE NOTE -->
+<style>
+#note .split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:clamp(12px,2vh,18px);max-width:560px}
+.steps li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:baseline}
+.steps .k{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+.steps p{font-size:clamp(17px,1.5vw,21px);line-height:1.45;color:var(--soft)}
+.paperslip{display:inline-block;margin-top:8px;background:#F4EEDD;color:#22232a;padding:8px 14px;transform:rotate(-2deg);font:clamp(17px,1.5vw,21px) 'Special Elite','Courier New',monospace;box-shadow:0 10px 20px -10px rgba(0,0,0,.8)}
+.whisper{position:relative;margin-top:12px;padding:18px 22px;border:1px solid var(--line);background:var(--ink-2);font:italic 400 clamp(22px,2.2vw,32px)/1.25 var(--display);color:var(--text);min-height:3.2em}
+.whisper::before{content:"";position:absolute;left:28px;top:-8px;width:14px;height:14px;background:var(--ink-2);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
+.whisper .typing{display:none;gap:5px;padding:10px 0}
+.whisper .typing i{width:7px;height:7px;border-radius:50%;background:var(--soft);animation:dot 1s infinite}
+.whisper .typing i:nth-child(2){animation-delay:.15s}.whisper .typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.case{width:100%;max-width:520px;justify-self:end}
+.case svg{display:block;width:100%;height:auto;overflow:visible}
+.case .label{margin-top:10px}
+@media (max-width:860px){.case{justify-self:start}}
+</style>
+<section class="scr" id="note" data-name="The note" data-part="0">
+<div class="wrap">
+<p class="tag" data-rv>I.3 <i>· A few minutes after takeoff</i></p>
+<h2 data-split>“You’d better <em>look at that note</em>”</h2>
+<div class="split">
+<ol class="steps" id="noteSteps">
+<li><span class="k">Step 1</span><div><p>Cooper hands a note to a young flight attendant, <b>Florence Schaffner</b>.</p><span class="paperslip">I have a bomb in my briefcase.</span></div></li>
+<li><span class="k">Step 2</span><p>She thinks it is just another passenger’s phone number, and drops it in her pocket.</p></li>
+<li><span class="k">Step 3</span><div><p>He leans toward her and whispers:</p><div class="whisper"><span class="typing"><i></i><i></i><i></i></span><span class="said">“Miss, you’d better look at that note. I have a bomb.”</span></div></div></li>
+<li><span class="k">Step 4</span><p>He opens his briefcase just a little.</p></li>
+</ol>
+<figure class="case" style="margin:0">
+<div class="stage3d" id="case3d"></div>
+<svg viewBox="0 0 360 300" role="img" aria-label="Drawing of Cooper's briefcase opened a little, showing red sticks, wires and a battery">
+  <g fill="none" stroke="#BDB7AB" stroke-width="2.5" stroke-linejoin="round">
+    <path class="cl" d="M140 92V74C140 66 146 62 154 62H206C214 62 220 66 220 74V92"/>
+    <rect class="cl" x="30" y="92" width="300" height="190" rx="10"/>
+  </g>
+  <g id="contents">
+    <g fill="#C8362B" class="sticks"><rect x="62" y="150" width="26" height="110" rx="4"/><rect x="94" y="150" width="26" height="110" rx="4"/><rect x="126" y="150" width="26" height="110" rx="4"/><rect x="158" y="150" width="26" height="110" rx="4"/></g>
+    <rect class="batt" x="230" y="196" width="72" height="64" rx="5" fill="#2c2f39" stroke="#BDB7AB" stroke-width="2"/>
+    <rect class="batt" x="248" y="186" width="12" height="10" fill="#BDB7AB"/><rect class="batt" x="274" y="186" width="12" height="10" fill="#BDB7AB"/>
+    <g fill="none" stroke-width="3" stroke-linecap="round">
+      <path class="wire" d="M75 150C75 120 150 118 200 130 236 140 254 160 254 186" stroke="#E0A43A"/>
+      <path class="wire" d="M171 150C171 132 230 128 260 140 280 150 280 170 280 186" stroke="#E86A5E"/>
+      <path class="wire" d="M107 150C110 136 140 132 160 138" stroke="#E0A43A"/>
+    </g>
+  </g>
+  <g id="lid" opacity="0"><rect x="30" y="92" width="300" height="190" rx="10" fill="#171920" stroke="#BDB7AB" stroke-width="2.5"/><path d="M30 120H330" stroke="#2c2f39" stroke-width="2"/><rect x="92" y="108" width="20" height="10" rx="2" fill="#7F8695"/><rect x="248" y="108" width="20" height="10" rx="2" fill="#7F8695"/></g>
+</svg>
+<figcaption class="label">Inside: red sticks · wires · a battery</figcaption>
+</figure>
+</div>
+<div class="notes"><p>A few minutes after takeoff, he hands a note to a young flight attendant, Florence Schaffner. She thinks it’s just another passenger giving her his phone number, so she drops it in her pocket. Then he leans toward her and whispers: “Miss, you’d better look at that note. I have a bomb.”</p><p>He opens his briefcase just a little. Inside: red sticks, wires and a battery.</p></div>
+</div>
+</section>
+
+<!-- 04 DEMANDS -->
+<style>
+#demands h2 em{color:var(--dark);font-weight:300}
+.ledger{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,48px)}
+.ledger .item{border-top:2px solid var(--dark);padding-top:clamp(12px,2vh,18px)}
+.ledger .n{margin-bottom:10px;font:600 clamp(52px,7vw,108px)/.95 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums lining-nums;font-variation-settings:'opsz' 144;white-space:nowrap}
+.ledger .l{font-size:clamp(16px,1.4vw,20px);line-height:1.4;color:#2A2B31}
+.ledger .l small{display:block;font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#5b4310;margin-bottom:4px}
+.why{display:flex;gap:16px;align-items:flex-start;margin-top:clamp(18px,3vh,30px);max-width:52em;font-size:clamp(16px,1.4vw,20px);line-height:1.5;color:#2A2B31}
+.why span{flex:none;font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;background:var(--dark);color:var(--amber);padding:8px 10px;margin-top:2px}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);margin-top:clamp(22px,4vh,40px);align-items:stretch}
+.log{background:var(--dark);color:var(--soft);padding:14px 16px;font:12px/1.6 var(--mono);display:flex;flex-direction:column;min-height:150px}
+.log .hd{display:flex;justify-content:space-between;gap:10px;color:var(--amber);letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid #2c2f39;padding-bottom:8px;margin-bottom:8px}
+.log .hd b{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+.log .lines{flex:1;overflow:hidden;max-height:96px;display:flex;flex-direction:column;justify-content:flex-end}
+.log .lines div{white-space:nowrap}
+.log .lines span{color:#4cc38a}
+.log .ft{color:var(--mute);font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
+.story{display:grid;gap:12px;align-content:center}
+.story p{font-size:clamp(16px,1.4vw,20px);line-height:1.45;color:#2A2B31;display:flex;gap:14px;align-items:center}
+.story .orbit{flex:none;width:44px;height:44px}
+.story .t{flex:none;font:600 12px var(--mono);letter-spacing:.12em;width:44px;color:#5b4310}
+.story .where{font:italic 400 clamp(26px,2.6vw,38px)/1.1 var(--display);color:var(--dark);margin-top:4px}
+@media (max-width:860px){.ledger,.lower{grid-template-columns:1fr}}
+</style>
+<section class="scr amberbg" id="demands" data-name="The demands" data-part="0">
+<div class="wrap">
+<p class="tag" data-rv>I.4 <i>· His demands</i></p>
+<h2 data-split>Three demands. <em>One clever trick.</em></h2>
+<div class="ledger">
+<div class="item" data-rv><p class="n" data-count="200" data-pre="$" data-suf="K">$200K</p><p class="l"><small>Cash</small>in $20 bills</p></div>
+<div class="item" data-rv><p class="n" data-count="4">4</p><p class="l"><small>Parachutes</small>two main, two reserve</p></div>
+<div class="item" data-rv><p class="n" data-count="1">1</p><p class="l"><small>Fuel truck</small>ready in Seattle</p></div>
+</div>
+<p class="why" data-rv><span>Why four?</span>If the FBI thought he might jump with a hostage, they would never dare give him broken parachutes.</p>
+<div class="lower">
+<div class="log" data-rv>
+<p class="hd"><span><i class="rec"></i>FBI · photographing the ransom</span> <b id="billCount">10,000</b></p>
+<div class="lines" id="serials"></div>
+<p class="ft">Every bill photographed, every serial number recorded · serials shown are illustrative</p>
+</div>
+<div class="story">
+<p data-rv><svg class="orbit" viewBox="0 0 44 44" aria-hidden="true"><path id="orbitPath" d="M38 22A16 16 0 1 1 6 22A16 16 0 1 1 38 22" fill="none" stroke="#1A1B20" stroke-width="1.5" stroke-dasharray="2 4"/><circle cx="22" cy="22" r="3" fill="#1A1B20"/><path id="orbitPlane" d="M5 0 -4 -3.5 -2 0 -4 3.5Z" fill="#1A1B20" transform="translate(38 22)"/></svg>For two hours the plane circles Seattle. Passengers are told it’s a small technical problem.</p>
+<p data-rv><span class="t">5:39</span>The plane lands. Money and parachutes come on board. All 36 passengers walk away, safe.</p>
+<p class="where" data-rv>But where is he going?</p>
+</div>
+</div>
+<div class="notes"><p>His demands are short and clear. Two hundred thousand dollars in twenty-dollar bills. Four parachutes. And a fuel truck ready in Seattle. And here is the clever part: why four parachutes? Because if the FBI thought he might jump with a hostage, they would never dare give him broken ones.</p><p>For two hours, the plane circles over Seattle. The passengers are told it’s a small technical problem. They have no idea that a hijacker is sitting right next to them, quietly finishing his drink.</p><p>On the ground, the FBI is racing to collect ten thousand twenty-dollar bills. And before they hand over the money, they do something very important: they photograph every single bill and record its serial number.</p><p>At 5:39 PM, the plane finally lands. The money and the parachutes are brought on board. Cooper keeps his promise and lets all thirty-six passengers walk away, safe.</p><p>Now he has the money. He has the parachutes. And the plane is ready to take off again. But where is he going?</p></div>
+</div>
+</section>
+
+<!-- ===================== PART II: THE JUMP INTO THE DARK ===================== -->
+
+<!-- 05 THE ORDERS -->
+<style>
+#orders .split{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.check{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-width:520px}
+.check li{display:flex;align-items:center;gap:16px;padding:clamp(9px,1.5vh,14px) 0;border-bottom:1px solid var(--line);font-size:clamp(17px,1.5vw,21px);color:var(--text)}
+.check svg{flex:none;width:22px;height:22px}
+.check li span{color:var(--mute);font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-left:auto}
+.who{margin-top:clamp(20px,3.5vh,32px);font:400 clamp(24px,2.4vw,36px)/1.2 var(--display);color:var(--soft)}
+.who b{font-weight:500;font-style:italic;color:var(--amber);display:inline-block;min-width:7.2em}
+.who small{display:block;font:14px var(--sans);color:var(--mute);margin-top:6px}
+.jet{width:100%}
+.jet svg{display:block;width:100%;height:auto;overflow:visible}
+.jet .label{text-align:right;margin-top:6px}
+</style>
+<section class="scr" id="orders" data-name="The orders" data-part="1">
+<span class="partno" aria-hidden="true" data-parallax="0.25">II</span>
+<div class="wrap">
+<p class="tag" data-rv>Part II <i>· The Jump into the Dark</i></p>
+<h2 data-split>Not the orders <em>of an amateur</em></h2>
+<div class="split">
+<div>
+<ul class="check" id="checks">
+<li><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" fill="none" stroke="#7F8695" stroke-width="1.5"/><path class="tick" d="M5 11.5 9.5 16 17 6.5" fill="none" stroke="#E0A43A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Fly to Mexico City</li>
+<li><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" fill="none" stroke="#7F8695" stroke-width="1.5"/><path class="tick" d="M5 11.5 9.5 16 17 6.5" fill="none" stroke="#E0A43A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Stay low<span>under 10,000 ft</span></li>
+<li><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" fill="none" stroke="#7F8695" stroke-width="1.5"/><path class="tick" d="M5 11.5 9.5 16 17 6.5" fill="none" stroke="#E0A43A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Fly slowly</li>
+<li><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" fill="none" stroke="#7F8695" stroke-width="1.5"/><path class="tick" d="M5 11.5 9.5 16 17 6.5" fill="none" stroke="#E0A43A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Keep the landing gear down</li>
+<li><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" fill="none" stroke="#7F8695" stroke-width="1.5"/><path class="tick" d="M5 11.5 9.5 16 17 6.5" fill="none" stroke="#E0A43A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Leave the rear door unlocked</li>
+</ul>
+<p class="who" data-rv>Was he <b id="whoWord">a paratrooper?</b><small>He knew exactly how this plane worked. Even today, nobody is sure who he was.</small></p>
+</div>
+<figure class="jet" style="margin:0">
+<div class="stage3d" id="jet3d"><span class="lbl3d am" id="stairTag">Rear stairs · can open in flight</span></div>
+<svg viewBox="0 0 620 250" role="img" aria-label="Line drawing of a Boeing 727 in profile; the rear stairs under the tail swing down">
+  <g fill="none" stroke="#BDB7AB" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path class="ln" d="M150 140H500C545 140 570 134 584 122 570 108 545 98 500 98H70L40 96 46 108C70 128 110 140 150 140Z"/>
+    <path class="ln" d="M40 96 22 30H62L110 98"/>
+    <path class="ln" d="M8 26H86L82 34H12Z"/>
+    <path class="ln" d="M66 84H122V98"/>
+    <path class="ln" d="M82 102H152C160 102 160 118 152 118H82Z"/>
+    <path class="ln" d="M330 130 270 190H302L392 130"/>
+    <path class="ln" d="M550 108 568 114 564 119 548 114Z"/>
+    <path class="ln" d="M470 140V156M300 140V156"/>
+  </g>
+  <g fill="#BDB7AB" class="win"></g>
+  <g id="stairs"><path d="M150 140 98 170" stroke="#E0A43A" stroke-width="5" stroke-linecap="round"/><path d="M139.6 146 142.6 151.2M129.2 152 132.2 157.2M118.8 158 121.8 163.2M108.4 164 111.4 169.2" stroke="#E0A43A" stroke-width="2"/></g>
+  <g id="stairLabel"><path d="M104 176 140 214H210" fill="none" stroke="#E0A43A" stroke-width="1"/><text x="216" y="210" font-family="IBM Plex Mono,monospace" font-size="12" letter-spacing="1.5" fill="#E0A43A">REAR STAIRS · CAN OPEN IN FLIGHT</text></g>
+</svg>
+<figcaption class="label">Boeing 727 · move the mouse to turn it</figcaption>
+</figure>
+</div>
+<div class="notes"><p><b>Part 2 · ≈2.5–3 min</b></p><p>Cooper gives the pilots new orders. Fly to Mexico City. Stay low, under ten thousand feet. Fly slowly. Keep the landing gear down. Leave the rear door unlocked.</p><p>These are not the orders of an amateur. He knows exactly how this plane works. He knows the Boeing 727 has stairs at the back that can open during flight. Was he a pilot? A soldier? A paratrooper? Even today, nobody is sure.</p></div>
+</div>
+</section>
+
+<!-- 06 THE JUMP -->
+<style>
+#jump{background:radial-gradient(90% 80% at 75% 30%,#1b2030 0%,var(--ink) 65%)}
+#jump .split{grid-template-columns:minmax(0,1fr) minmax(0,.95fr)}
+#jump .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,28px);margin-top:clamp(22px,4vh,36px);border-top:1px solid var(--line);padding-top:16px}
+.figs b{display:block;white-space:nowrap;font:500 clamp(24px,2.4vw,38px)/1 var(--display);letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums}
+.figs span{display:block;margin-top:8px;font:12px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.bump{margin-top:clamp(18px,3vh,28px);font:400 clamp(22px,2.1vw,30px)/1.25 var(--display);color:var(--text)}
+.bump em{color:var(--red-l)}
+.map{position:relative;width:100%;max-width:480px;justify-self:end}
+.map svg{display:block;width:100%;height:auto;overflow:visible;max-height:68vh}
+.map .cap{font:11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:8px;text-align:right}
+.map text{font-family:'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@media (max-width:860px){.map{justify-self:start;max-width:360px}.map .cap{text-align:left}.figs b{white-space:normal}}
+</style>
+<section class="scr" id="jump" data-name="The jump" data-part="1">
+<canvas class="bg" data-rain aria-hidden="true"></canvas>
+<div class="flash" id="flash"></div>
+<div class="wrap">
+<p class="tag" data-rv>II.2 <i>· 7:40 PM, back in the air</i></p>
+<div class="split">
+<div>
+<h2 data-split>Alone at <em>the open stairs</em></h2>
+<p class="lead" data-rv>Only Cooper and four crew are on board. Two Air Force fighter jets follow in secret. He sends everyone into the cockpit.</p>
+<p class="lead" data-rv>Night. Freezing rain. Black forest and mountains below. He stands at the open stairs in a <b>business suit and leather loafers</b>, a bag of money tied to his body.</p>
+<div class="figs" data-rv>
+<div><b>&lt;10,000 ft</b><span>altitude</span></div>
+<div><b>~200 mph</b><span>airspeed</span></div>
+<div><b>2</b><span>fighter jets behind</span></div>
+</div>
+<p class="bump" data-rv><em>8:13 PM.</em> The pilots feel a small bump. That was the moment he jumped.</p>
+</div>
+<figure class="map" style="margin:0">
+<div class="stage3d" id="map3d"></div>
+<svg viewBox="0 0 520 620" role="img" aria-label="Schematic map: Flight 305 leaves Seattle heading south with two fighter jets behind it, Cooper jumps north of Portland at 8:13 PM, the plane lands in Reno without him">
+  <g stroke="#232633" stroke-width="1"><path d="M0 155H520M0 310H520M0 465H520M130 0V620M260 0V620M390 0V620"/></g>
+  <path d="M70 0C64 60 80 120 66 190 58 240 74 300 62 360 54 420 60 500 50 620" fill="none" stroke="#2f3442" stroke-width="2"/>
+  <path id="river" d="M62 268C110 262 150 280 200 274 236 270 252 262 288 266 330 270 380 252 470 248" fill="none" stroke="#3b5470" stroke-width="3" stroke-linecap="round"/>
+  <text x="400" y="276" fill="#5b7697" font-size="10">Columbia R.</text>
+  <path id="routeA" d="M262 40C268 100 250 170 246 232" fill="none" stroke="#E0A43A" stroke-width="2.5" stroke-linecap="round"/>
+  <path id="routeB" d="M246 232C242 300 258 380 300 460 330 518 352 556 372 588" fill="none" stroke="#E0A43A" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+  <g fill="#F1ECE2"><circle cx="262" cy="40" r="5"/><circle cx="214" cy="290" r="4"/><circle cx="372" cy="588" r="5"/></g>
+  <text x="278" y="44" fill="#F1ECE2" font-size="13">Seattle · 7:40 PM</text>
+  <text x="96" y="306" fill="#9aa1af" font-size="11">Portland</text>
+  <text x="250" y="605" fill="#F1ECE2" font-size="13" text-anchor="end">Reno · landed empty</text>
+  <g id="jumpPt">
+    <circle cx="246" cy="232" r="10" fill="none" stroke="#C8362B" stroke-width="2" class="pulse"/>
+    <path d="M238 224l16 16M254 224l-16 16" stroke="#C8362B" stroke-width="3" stroke-linecap="round"/>
+    <path d="M262 232H330" stroke="#C8362B" stroke-width="1"/>
+    <text x="338" y="228" fill="#E86A5E" font-size="13">8:13 PM</text>
+    <text x="338" y="246" fill="#9aa1af" font-size="10">The bump · he jumps</text>
+  </g>
+  <g class="fighter" transform="translate(372 588)"><path d="M9 0 -6 -6 -3 0 -6 6Z" fill="#7F8695"/></g>
+  <g class="fighter" transform="translate(360 570)"><path d="M9 0 -6 -6 -3 0 -6 6Z" fill="#7F8695"/></g>
+  <g id="plane" transform="translate(372 588) rotate(55)"><path d="M15 0 7 -2.4 2.5 -13 -.5 -13 1 -2.4 -8 -2.4 -11.5 -7 -14 -7 -12 0 -14 7 -11.5 7 -8 2.4 1 2.4 -.5 13 2.5 13 7 2.4Z" fill="#F1ECE2"/></g>
+</svg>
+<figcaption class="cap">Schematic · not to scale</figcaption>
+</figure>
+</div>
+<div class="notes"><p>At 7:40 PM, the plane takes off again, with only Cooper and four crew members on board. Two U.S. Air Force fighter jets follow it secretly through the dark sky.</p><p>Cooper sends everyone into the cockpit. Now he is completely alone in the back of the plane.</p><p>Think about the scene for a moment. It’s night. It’s freezing. Heavy rain is hitting the windows. Below, there is nothing but black forest and mountains. The plane is moving at almost two hundred miles per hour. And Cooper is standing at the open stairs, wearing a business suit and leather loafers, with a bag of money tied to his body.</p><p>At 8:13 PM, the pilots feel a small bump. The back of the plane moves up for a second. That was it. That was the moment D.B. Cooper jumped.</p></div>
+</div>
+</section>
+
+<!-- 07 EMPTY CABIN + SILENCE -->
+<style>
+#reno .split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.tags{display:flex;flex-wrap:wrap;gap:clamp(14px,2vw,24px);margin-top:clamp(20px,3.5vh,32px)}
+.etag{position:relative;background:#E9DFC6;color:var(--dark);padding:26px 16px 14px;width:clamp(140px,13vw,176px);box-shadow:0 14px 26px -14px rgba(0,0,0,.8);clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%,0 14px)}
+.etag::before{content:"";position:absolute;top:8px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px #b9ab8b}
+.etag b{display:block;font:500 11px var(--mono);letter-spacing:.16em;color:var(--red);margin-bottom:4px}
+.etag span{font:500 clamp(16px,1.4vw,19px)/1.25 var(--display)}
+.hunt{display:grid;gap:14px}
+.hunt .lead{max-width:none}
+.nothing{font:600 clamp(30px,3vw,46px)/1 var(--display);color:var(--text);letter-spacing:-.02em}
+.silence{border-top:1px solid var(--line);padding-top:18px;margin-top:6px}
+.silence .yr{font:600 clamp(64px,8vw,120px)/.9 var(--display);letter-spacing:-.05em;color:var(--amber);font-variant-numeric:tabular-nums lining-nums}
+.ticks{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:14px 0 10px}
+.ticks i{height:6px;background:var(--amber);transform-origin:0 50%}
+.silence p{font-size:clamp(16px,1.4vw,19px);line-height:1.45;color:var(--soft)}
+.silence p em{font-family:var(--display);color:var(--text)}
+</style>
+<section class="scr" id="reno" data-name="Empty cabin" data-part="1">
+<div class="camflash" id="camflash" aria-hidden="true"></div>
+<div class="wrap">
+<p class="tag" data-rv>II.3 <i>· Reno, Nevada · a few hours later</i></p>
+<div class="split">
+<div>
+<h2 data-split>An <em>empty</em> cabin</h2>
+<p class="lead" data-rv>The fighter jets saw nothing. The radar saw nothing. FBI agents ran inside with their guns ready. All that was left:</p>
+<div class="tags" id="etags">
+<div class="etag"><b>Exhibit 01</b><span>His black clip-on tie</span></div>
+<div class="etag"><b>Exhibit 02</b><span>Cigarette ends</span></div>
+<div class="etag"><b>Exhibit 03</b><span>One parachute he didn’t use</span></div>
+</div>
+</div>
+<div class="hunt">
+<p class="lead" data-rv>The next morning one of the biggest manhunts in American history began: soldiers, helicopters and hundreds of volunteers, for weeks. A body, a parachute, one $20 bill.</p>
+<p class="nothing" data-rv>They found nothing.</p>
+<div class="silence" data-rv>
+<p class="yr" id="year">1980</p>
+<div class="ticks" id="ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p>Nine years of silence. No body. No money. No Cooper. <em>Then an eight-year-old boy went on a family picnic…</em></p>
+</div>
+</div>
+</div>
+<div class="notes"><p>The fighter jets saw nothing. The radar saw nothing. When the plane landed in Reno a few hours later, FBI agents ran inside with their guns ready. The cabin was empty. All that was left was his black tie, some cigarette ends, and one parachute he didn’t use.</p><p>The next morning, one of the biggest manhunts in American history began. Soldiers, helicopters and hundreds of volunteers searched the forests for weeks. They were looking for a body, a parachute, or even one twenty-dollar bill. They found nothing.</p><p>For nine years, there was total silence. No body. No money. No Cooper. Many people believed he had died in the jump.</p><p>And then, in 1980, an eight-year-old boy went on a family picnic and found something in the sand.</p></div>
+</div>
+</section>
+
+<!-- ===================== PART III: THE MYSTERY THAT NEVER ENDS ===================== -->
+
+<!-- 08 THE MONEY -->
+<style>
+#money .bills{position:absolute;inset:0;pointer-events:none;z-index:0}
+.bill{position:absolute;top:-140px;width:clamp(100px,11vw,170px);opacity:0;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4))}
+#money .split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.big{font:600 clamp(88px,13vw,210px)/.9 var(--display);letter-spacing:-.05em;color:var(--amber);font-variant-numeric:tabular-nums lining-nums;font-variation-settings:'opsz' 144}
+.big+p{font:500 clamp(13px,1.1vw,15px) var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin-top:14px}
+.of{margin-top:24px;font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);max-width:440px}
+.of .track{height:6px;background:var(--line);margin:8px 0 6px;position:relative}
+.of .track i{position:absolute;left:0;top:0;bottom:0;width:2.9%;background:var(--amber)}
+#money .body{font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:var(--soft)}
+.qs{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+.qs li{display:flex;gap:14px;align-items:baseline;font:400 clamp(20px,1.9vw,27px)/1.25 var(--display);color:var(--text)}
+.qs li::before{content:"?";font:italic 600 1.1em/1 var(--display);color:var(--amber);width:.7em;flex:none}
+.never{margin-top:18px;font-size:clamp(16px,1.4vw,19px);color:var(--soft)}
+.never b{color:var(--text)}
+.match{margin-top:20px;color:var(--red-l)}
+@media (max-width:860px){#money .bills{display:none}}
+</style>
+<section class="scr" id="money" data-name="The money" data-part="2">
+<div class="bills" id="bills" aria-hidden="true"></div>
+<div class="bg3d" id="bills3d" aria-hidden="true"></div>
+<span class="partno" aria-hidden="true" data-parallax="0.25">III</span>
+<div class="wrap">
+<p class="tag" data-rv>Part III <i>· The Mystery That Never Ends</i></p>
+<div class="split">
+<div>
+<div data-rv><p class="big" data-count="5800" data-pre="$">$5,800</p><p>in rotting $20 bills · Columbia River, 1980</p></div>
+<div class="of" data-rv><span>Found so far</span><div class="track"><i id="foundBar"></i></div><span>$5,800 of $200,000 · 2.9%</span></div>
+<span class="stamp match" id="match">Serials match</span>
+</div>
+<div>
+<h3 data-rv>Brian Ingram, age eight</h3>
+<p class="body" data-rv>Digging by the river to make a campfire, he found three old bundles of cash. The FBI checked the serial numbers. It was Cooper’s money. But it made the mystery deeper:</p>
+<ul class="qs" id="qs"><li>Did the river carry it?</li><li>Did Cooper bury it?</li><li>Did he leave it to fool the FBI?</li></ul>
+<p class="never" data-rv>More than <b>$190,000</b> has never been found, and not one bill has ever been spent.</p>
+</div>
+</div>
+<div class="notes"><p><b>Part 3 · ≈2.5–3 min</b></p><p>His name was Brian Ingram. He was digging by the Columbia River to make a campfire when he found three old bundles of rotting twenty-dollar bills. Five thousand eight hundred dollars. The FBI checked the serial numbers. They matched. It was Cooper’s money.</p><p>But this didn’t solve anything. It made the mystery even deeper. How did the money get there? Did the river carry it? Did Cooper bury it? Or did he leave it there on purpose to fool the FBI? And where is the rest of it? More than one hundred ninety thousand dollars has never been found, and not one bill has ever been spent.</p></div>
+</div>
+</section>
+
+<!-- 09 SUSPECTS -->
+<style>
+.strip{display:grid;grid-template-columns:repeat(80,1fr);gap:2px;margin-bottom:10px}
+.strip i{aspect-ratio:1;background:var(--dark);opacity:.78}
+.strip i.hit{background:var(--red);opacity:1}
+.strip-cap{display:flex;justify-content:space-between;gap:10px;margin-bottom:clamp(26px,4.5vh,44px)}
+.strip-cap b{color:var(--red);font-weight:500}
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);padding-top:22px;perspective:1000px}
+.file{position:relative;background:#F6F0E1;padding:clamp(20px,2.2vw,28px);box-shadow:0 1px 0 #d4c8ad,0 20px 40px -24px rgba(60,40,10,.5);transition:box-shadow .35s}
+.file:hover{box-shadow:0 1px 0 #d4c8ad,0 30px 50px -24px rgba(60,40,10,.6)}
+.file::before{content:attr(data-no);position:absolute;top:-22px;left:0;height:22px;padding:0 14px;display:flex;align-items:center;background:var(--paper-2);font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--gray)}
+.file h3{margin-bottom:4px}
+.file .role{font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--amber-d);margin-bottom:12px}
+.file p{font-size:16px;line-height:1.5;color:var(--gray)}
+.closed{display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px;margin-top:clamp(26px,4.5vh,44px)}
+.closed p{font:400 clamp(20px,1.9vw,28px)/1.3 var(--display);max-width:30em}
+.closed .stamp{font-size:15px;transform:rotate(-4deg)}
+@media (max-width:860px){.files{grid-template-columns:1fr;gap:40px}.strip{grid-template-columns:repeat(40,1fr)}}
+</style>
+<section class="scr paper" id="suspects" data-name="Suspects" data-part="2">
+<div class="wrap">
+<p class="tag" data-rv>III.2 <i>· 45 years of investigation</i></p>
+<h2 data-split>800 suspects. <em>No answer.</em></h2>
+<div data-rv>
+<div class="stripbox"><div class="strip" id="strip" role="img" aria-label="800 squares, one for each suspect the FBI looked at; three are highlighted"></div><span class="sweep" id="sweep" aria-hidden="true"></span></div>
+<p class="strip-cap label"><span>■ = one suspect the FBI looked at</span><b>Charged: none</b></p>
+</div>
+<div class="files" id="files">
+<article class="file" data-no="Suspect 01"><h3>Richard McCoy</h3><p class="role">Copycat hijacker</p><p>Hijacked a plane the same way only five months later. Killed in a shootout with the FBI.</p></article>
+<article class="file" data-no="Suspect 02"><h3>Kenneth Christiansen</h3><p class="role">Paratrooper · airline worker</p><p>A former paratrooper and airline worker who left behind money and secrets when he died.</p></article>
+<article class="file" data-no="Suspect 03"><h3>Robert Rackstraw</h3><p class="role">Vietnam veteran · pilot</p><p>Named on TV, but he denied everything until his death.</p></article>
+</div>
+<div class="closed" data-rv><p>Every suspect fits some clues, but none of them fits all.</p><span class="stamp" id="closedStamp">Active case closed · 2016</span></div>
+<div class="notes"><p>Over forty-five years, the FBI looked at more than eight hundred suspects. Richard McCoy hijacked a plane the same way only five months later. He was killed in a shootout with the FBI. Kenneth Christiansen, a former paratrooper and airline worker, left behind money and secrets when he died. Robert Rackstraw, a Vietnam veteran and pilot, was named on TV, but he denied everything until his death. Every suspect fits some clues, but none of them fits all.</p><p>In 2016, the FBI finally gave up and closed the active case.</p></div>
+</div>
+</section>
+
+<!-- 10 CLUES + LEGACY -->
+<style>
+#clues .split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.col-h{font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--amber);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px}
+.clue{display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;align-items:center}
+.clue svg{display:block;width:100%;height:auto;max-height:130px}
+.clue p,.leg p{font-size:clamp(16px,1.4vw,19px);line-height:1.5;color:var(--soft)}
+.clue p b,.leg p b{color:var(--text)}
+.clue+.clue{margin-top:18px}
+.leg{display:grid;gap:18px}
+.leg h3{font-size:clamp(22px,2vw,28px);margin-bottom:4px}
+.leg .no{font:500 12px var(--mono);letter-spacing:.16em;color:var(--amber);margin-bottom:6px;display:block}
+.scanline{position:relative;margin-top:clamp(26px,4.5vh,44px);padding:20px 0 0;border-top:1px solid var(--line);font:400 clamp(24px,2.6vw,40px)/1.2 var(--display);letter-spacing:-.01em;max-width:28em}
+.scanline .hl{position:relative;z-index:1}
+.scanline .beam{position:absolute;left:-12px;right:-12px;top:14px;bottom:-6px;background:linear-gradient(90deg,rgba(224,164,58,0),rgba(224,164,58,.14) 80%,rgba(224,164,58,.85) 100%);transform-origin:0 50%;pointer-events:none;opacity:0}
+</style>
+<section class="scr" id="clues" data-name="Clues &amp; legacy" data-part="2">
+<div class="wrap">
+<p class="tag" data-rv>III.3 <i>· The clues keep coming</i></p>
+<h2 data-split>Still unsolved. <em>Still changing the world.</em></h2>
+<div class="split">
+<div>
+<p class="col-h" data-rv>New clues</p>
+<div class="clue" data-rv>
+<div class="stage3d mini3d" id="tie3d"></div>
+<svg viewBox="0 0 200 300" aria-hidden="true">
+  <path id="tiePath" d="M80 20H120L128 52 112 66 140 236 100 284 60 236 88 66 72 52Z" fill="none" stroke="#BDB7AB" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M88 66H112" stroke="#BDB7AB" stroke-width="4"/>
+  <g id="lens"><circle cx="120" cy="170" r="44" fill="rgba(224,164,58,.08)" stroke="#E0A43A" stroke-width="5"/><path d="M151 201 180 230" stroke="#E0A43A" stroke-width="10" stroke-linecap="round"/>
+  <g fill="#F1ECE2"><circle cx="106" cy="160" r="3.5"/><circle cx="124" cy="150" r="2.6"/><circle cx="132" cy="176" r="3.6"/><circle cx="112" cy="184" r="2.4"/><circle cx="138" cy="160" r="2.2"/><circle cx="118" cy="168" r="2.8"/></g></g>
+</svg>
+<p>Scientists found tiny pieces of <b>pure titanium</b> on Cooper’s tie, a rare metal in 1971, used mostly in the aircraft industry.</p>
+</div>
+<div class="clue" data-rv>
+<div class="stage3d mini3d" id="chute3d"><span class="q3d">?</span></div>
+<svg viewBox="0 0 200 200" aria-hidden="true">
+  <path class="chute" d="M20 90C20 30 180 30 180 90" fill="none" stroke="#BDB7AB" stroke-width="4"/>
+  <path class="chute" d="M20 90C40 80 60 80 73 90 86 80 114 80 127 90 140 80 160 80 180 90" fill="none" stroke="#BDB7AB" stroke-width="4"/>
+  <path class="chute" d="M20 90 100 160M73 90 100 160M127 90 100 160M180 90 100 160" fill="none" stroke="#7F8695" stroke-width="2.5"/>
+  <text x="100" y="196" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-style="italic" font-size="34" fill="#E0A43A">?</text>
+</svg>
+<p>An old parachute turned up at McCoy’s family home. The FBI tested it, then gave it back, <b>with no answer</b>.</p>
+</div>
+</div>
+<div>
+<p class="col-h" data-rv>How he changed flying</p>
+<div class="leg">
+<div data-rv class="legrow"><div><span class="no">01</span><h3>The Cooper vane</h3><p>Boeing added a small device so the back stairs can’t open in the air.</p></div>
+<svg class="legfx" viewBox="0 0 140 70" aria-hidden="true"><g class="wind" stroke="#7F8695" stroke-width="1.5" stroke-linecap="round" fill="none"><path d="M140 44H70"/><path d="M150 56H60"/><path d="M130 34H90"/></g>
+<path d="M4 22H96L132 8" fill="none" stroke="#7F8695" stroke-width="2"/><g class="stair" stroke="#BDB7AB" stroke-linecap="round"><path d="M84 23H122" stroke-width="3"/><path d="M92 23v4M100 23v4M108 23v4M116 23v4" stroke-width="1.5"/></g>
+<path class="vane" d="M124 11V30L130 27V9Z" fill="#E0A43A"/></svg></div>
+<div data-rv class="legrow"><div><span class="no">02</span><h3>Airport security</h3><p>Soon after, U.S. airports began checking <b>every passenger and every bag</b>.</p></div>
+<svg class="legfx" viewBox="0 0 140 70" aria-hidden="true"><path class="belt" d="M4 60H136" stroke="#4A4C55" stroke-width="2"/><path d="M4 56H136" stroke="#4A4C55" stroke-width="2"/>
+<g class="bag"><rect x="0" y="40" width="22" height="16" rx="2" fill="#7F8695"/><path d="M7 40v-4h8v4" fill="none" stroke="#7F8695" stroke-width="2"/></g>
+<rect class="xray" x="57" y="16" width="26" height="40" fill="#4cc38a" opacity="0"/><path d="M54 56V14H86V56" fill="none" stroke="#BDB7AB" stroke-width="3"/><circle class="led" cx="70" cy="8" r="2.6" fill="#7F8695"/></svg></div>
+</div>
+</div>
+</div>
+<p class="scanline" data-rv><span class="beam" id="beam"></span><span class="hl">Every time you go through airport security, you are living in a world D.B. Cooper helped create.</span></p>
+<div class="notes"><p>But the clues keep coming. Scientists found tiny pieces of pure titanium on Cooper’s tie, a rare metal in 1971, used mostly in the aircraft industry. And just recently, an old parachute was found at McCoy’s family home. The FBI tested it and then gave it back, with no answer.</p><p>Cooper also changed the world. Boeing added the “Cooper vane” so the back stairs can’t open in the air. And soon after, airports in the U.S. began checking every passenger and every bag. So every time you go through airport security, you are living in a world D.B. Cooper helped create.</p></div>
+</div>
+</section>
+
+<!-- 11 THE QUESTION -->
+<style>
+#close{background:var(--ink)}
+#close .orb{position:absolute;right:-10vw;top:50%;width:min(80vw,900px);aspect-ratio:1;margin-top:calc(min(80vw,900px) / -2);border-radius:50%;background:radial-gradient(circle,rgba(224,164,58,.16) 0%,rgba(224,164,58,.05) 40%,transparent 70%);pointer-events:none;z-index:0}
+#close .q{font:400 clamp(38px,5.4vw,88px)/1.04 var(--display);letter-spacing:-.03em;max-width:14em;text-wrap:balance;font-variation-settings:'opsz' 144}
+#close .q em{color:var(--amber);font-weight:300}
+.hands{margin-top:clamp(20px,4vh,36px);font:500 13px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.vote{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px);margin-top:14px;max-width:860px}
+.vote button{position:relative;overflow:hidden;text-align:left;font:500 clamp(17px,1.5vw,20px) var(--sans);min-height:72px;padding:16px 22px;border:1px solid var(--line);background:var(--ink-2);color:var(--text);cursor:pointer;transition:border-color .2s}
+.vote button:hover,.vote button:focus-visible{border-color:var(--amber);outline:none}
+.vote button .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(224,164,58,.18);transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.vote button .lbl,.vote button .pct{position:relative}
+.vote button .pct{float:right;font:500 clamp(22px,2vw,28px)/1 var(--display);color:var(--amber);font-variant-numeric:tabular-nums}
+.vote-foot{display:flex;justify-content:space-between;max-width:860px;margin-top:12px;font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.vote-foot button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.thanks{display:flex;align-items:baseline;gap:22px;margin-top:clamp(32px,6vh,64px);padding-top:22px;border-top:1px solid var(--line);max-width:860px}
+.thanks b{font:500 clamp(30px,3vw,44px)/1 var(--display);font-style:italic}
+.thanks span{font:13px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.credit{margin-top:18px;font:14px var(--mono);letter-spacing:.1em}
+.credit a{display:inline-flex;align-items:center;gap:8px;color:var(--mute);text-decoration:none;padding:4px 0;transition:color .25s}
+.credit a:hover,.credit a:focus-visible{color:var(--amber);outline:none}
+.credit svg{width:17px;height:17px;fill:currentColor}
+</style>
+<section class="scr" id="close" data-name="The question" data-part="2">
+<canvas class="bg" data-rain data-soft aria-hidden="true"></canvas>
+<div class="bg3d" id="forest3d" aria-hidden="true"></div>
+<div class="orb" id="orb"></div>
+<div class="wrap">
+<p class="tag" data-rv>III.4 <i>· More than fifty years later</i></p>
+<p class="q" data-split>Did he die in the forest that cold, rainy night, or walk out of the woods and keep <em>the perfect secret</em> forever?</p>
+<p class="hands" data-rv>Raise your hand if you think he survived</p>
+<div class="vote" data-rv><button type="button" data-v="0"><span class="fill"></span><span class="lbl">He survived</span><span class="pct"></span></button><button type="button" data-v="1"><span class="fill"></span><span class="lbl">He died in the jump</span><span class="pct"></span></button></div>
+<div class="vote-foot" data-rv><span id="tally" aria-live="polite">Click to count the room’s votes</span><button type="button" id="reset">Reset</button></div>
+<p class="thanks" data-rv><b>Thank you for listening.</b><span>Questions?</span></p>
+<p class="credit" data-rv><a href="https://github.com/0xAlpErTunga" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>github.com/0xAlpErTunga</a></p>
+<div class="notes"><p>So, more than fifty years later, we are still asking the same question.</p><p>Did D.B. Cooper die in the forest that cold, rainy night? Or did he land safely, walk out of the woods, and live a quiet life, keeping the perfect secret forever?</p><p>Raise your hand if you think he survived. (Click the buttons to count the votes.)</p><p>Thank you for listening!</p></div>
+</div>
+</section>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/SplitText.min.js"></script>
+<script src="vendor/DrawSVGPlugin.min.js"></script>
+<script src="vendor/MotionPathPlugin.min.js"></script>
+<script src="vendor/ScrambleTextPlugin.min.js"></script>
+<script src="vendor/ScrollToPlugin.min.js"></script>
+<script src="vendor/three.min.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const secs=$$('.scr'), N=secs.length;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion=typeof gsap!=='undefined'&&!reduce;
+const PARTS=[['Part I','The Man in Seat 18C'],['Part II','The Jump into the Dark'],['Part III','The Mystery That Never Ends']];
+
+/* ---------- static content built by JS ---------- */
+{let h='';const xs=[46,63,80,106,123,140];
+ for(let r=1;r<=18;r++){const y=150+(r-1)*25.5;xs.forEach((x,i)=>{if(r===18&&i===2)return;h+='<rect class="seat" x="'+(x-2)+'" y="'+(y-8)+'" width="16" height="16" rx="3" fill="#cdbfa3"/>'})}
+ $('#seats').innerHTML=h;}
+$('#orders .win').innerHTML=Array.from({length:20},(_,i)=>'<circle cx="'+(176+i*16)+'" cy="113" r="3"/>').join('');
+{const hits=[137,412,655];$('#strip').innerHTML=Array.from({length:800},(_,i)=>'<i'+(hits.includes(i)?' class="hit"':'')+'></i>').join('');}
+const billSvg='<svg viewBox="0 0 230 100"><rect x="1" y="1" width="228" height="98" rx="3" fill="#D6DBC2" stroke="#4E6B47" stroke-width="2"/><rect x="9" y="9" width="212" height="82" fill="none" stroke="#4E6B47" stroke-width="1.2"/><ellipse cx="115" cy="50" rx="26" ry="32" fill="#BFC9A4" stroke="#4E6B47" stroke-width="1.2"/><text x="18" y="34" font-family="Georgia,serif" font-size="22" fill="#3C5537">20</text><text x="186" y="84" font-family="Georgia,serif" font-size="22" fill="#3C5537">20</text><circle cx="58" cy="62" r="9" fill="none" stroke="#4E6B47"/><circle cx="172" cy="38" r="9" fill="none" stroke="#4E6B47"/></svg>';
+const B=[[2,84,-25,-14],[12,90,30,9],[24,86,-40,-6],[50,92,20,16],[63,85,-15,-10],[76,90,35,7],[88,83,-30,-18],[37,94,10,4]];
+$('#bills').innerHTML=B.map(b=>'<div class="bill" style="left:'+b[0]+'%">'+billSvg+'</div>').join('');
+const serial=()=>'L'+String(Math.floor(Math.random()*1e8)).padStart(8,'0')+'A';
+const logLine=()=>{const d=document.createElement('div');d.innerHTML='<span>✓</span> '+serial()+' · $20 · photographed';return d};
+for(let i=0;i<5;i++)$('#serials').appendChild(logLine());
+
+/* ---------- navigation chrome ---------- */
+const dots=$('#dots');
+dots.innerHTML=secs.map((s,i)=>'<button type="button" class="'+(i&&s.dataset.part!==secs[i-1].dataset.part?'gap':'')+'" aria-label="'+(i+1)+': '+s.dataset.name+'"><span>'+String(i+1).padStart(2,'0')+' '+s.dataset.name+'</span></button>').join('');
+const dbtn=[...dots.children], countEl=$('#count'), bar=$('#bar'), partEl=$('#part');
+let cur=0, curPart=0;
+const setPart=p=>{if(p===curPart)return;curPart=p;
+  const old=$('span',partEl);if(old&&motion)gsap.killTweensOf(old);partEl.innerHTML='<b>'+PARTS[p][0]+'</b> · <span></span>';const sp=$('span',partEl);
+  if(motion)gsap.to(sp,{duration:.9,scrambleText:{text:PARTS[p][1],chars:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',speed:.5}});else sp.textContent=PARTS[p][1]};
+const setCur=i=>{const was=cur;cur=i;dbtn.forEach((b,j)=>b.classList.toggle('on',j===i));countEl.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b> / '+N;if(motion&&was!==i)gsap.from('#count b',{yPercent:i>was?80:-80,autoAlpha:0,duration:.45,ease:'power3.out'});setPart(+secs[i].dataset.part)};
+let navTo=null;
+const go=i=>{i=Math.max(0,Math.min(N-1,i));if(!motion){window.scrollTo({top:secs[i].offsetTop,behavior:reduce?'auto':'smooth'});return}
+  const de=document.documentElement;navTo=i;de.style.scrollSnapType='none';
+  gsap.to(window,{scrollTo:{y:secs[i].offsetTop,autoKill:false},duration:1.15,ease:'power3.inOut',overwrite:true,onComplete:()=>{navTo=null;de.style.scrollSnapType=''}})};
+dbtn.forEach((b,i)=>b.addEventListener('click',()=>go(i)));
+addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight;bar.style.transform='scaleX('+(max>0?scrollY/max:0)+')'},{passive:true});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest?.('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key;
+  if(['ArrowDown','PageDown','ArrowRight',' '].includes(k)){e.preventDefault();go((navTo??cur)+1)}
+  else if(['ArrowUp','PageUp','ArrowLeft'].includes(k)){e.preventDefault();go((navTo??cur)-1)}
+  else if(k==='Home'){e.preventDefault();go(0)}else if(k==='End'){e.preventDefault();go(N-1)}
+  else if(k==='n'||k==='N'){document.body.classList.toggle('shownotes')}
+  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
+});
+// current slide = the one that covers the middle of the screen (works for slides taller than the viewport too)
+const pick=()=>{const mid=scrollY+innerHeight/2;let i=0;secs.forEach((s,j)=>{if(s.offsetTop<=mid)i=j});if(i!==cur||!pick.done){pick.done=1;setCur(i)}};
+addEventListener('scroll',pick,{passive:true});addEventListener('resize',pick);pick();
+// deep link: index.html#6 opens slide 6
+{const m=/^#(\d+)$/.exec(location.hash);if(m){const i=Math.max(0,Math.min(N-1,+m[1]-1));requestAnimationFrame(()=>{window.scrollTo(0,secs[i].offsetTop);pick()})}}
+
+/* ---------- vote ---------- */
+const votes=[0,0], vb=$$('.vote button[data-v]'), tally=$('#tally');
+const drawVotes=()=>{const t=votes[0]+votes[1];vb.forEach((b,i)=>{const p=t?Math.round(votes[i]/t*100):0;$('.fill',b).style.width=p+'%';$('.pct',b).textContent=t?p+'%':''});
+  tally.textContent=t?('Survived '+votes[0]+' · Died '+votes[1]+' · '+t+' vote'+(t>1?'s':'')):'Click to count the room’s votes'};
+vb.forEach(b=>b.addEventListener('click',()=>{votes[+b.dataset.v]++;drawVotes()}));
+$('#reset').addEventListener('click',()=>{votes[0]=votes[1]=0;drawVotes()});
+
+/* ---------- canvas backgrounds (animate only while visible, follow the mouse) ---------- */
+const mouse={x:.5,y:.5};
+addEventListener('pointermove',e=>{mouse.x=e.clientX/innerWidth;mouse.y=e.clientY/innerHeight},{passive:true});
+function canvasLoop(canvas,setup,draw){
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  let w=0,h=0,raf=0,visible=false,state;
+  const size=()=>{const dpr=Math.min(devicePixelRatio||1,2);w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);state=setup(w,h)};
+  const loop=t=>{draw(ctx,w,h,state,t);raf=visible&&motion?requestAnimationFrame(loop):0};
+  size();draw(ctx,w,h,state,0);
+  new ResizeObserver(()=>{size();draw(ctx,w,h,state,0)}).observe(canvas);
+  new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible&&!raf&&motion)raf=requestAnimationFrame(loop)}).observe(canvas);
+}
+// case web: nodes and threads of an investigation board; amber leads travel along the threads, now and then a red one
+for(const c of $$('canvas[data-web]'))canvasLoop(c,(w,h)=>{
+  let seed=11;const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+  const step=w<700?80:110,nodes=[],edges=[];
+  for(let y=step/2;y<h+step;y+=step)for(let x=step/2;x<w+step;x+=step){const nx=x+(rnd()-.5)*step*.8,ny=y+(rnd()-.5)*step*.8;nodes.push({x:nx,y:ny,ox:nx,oy:ny})}
+  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y;if(dx*dx+dy*dy<step*step*1.7&&rnd()>.5)edges.push([i,j])}
+  return {nodes,edges,packets:[]};
+},(ctx,w,h,s,t)=>{
+  ctx.clearRect(0,0,w,h);const px=(mouse.x-.5)*18,py=(mouse.y-.5)*18;
+  for(const n of s.nodes){n.x=n.ox+px*(n.oy/h);n.y=n.oy+py*(n.ox/w)}
+  ctx.lineWidth=1;ctx.strokeStyle='rgba(241,236,226,0.06)';ctx.beginPath();
+  for(const [a,b] of s.edges){ctx.moveTo(s.nodes[a].x,s.nodes[a].y);ctx.lineTo(s.nodes[b].x,s.nodes[b].y)}ctx.stroke();
+  ctx.fillStyle='rgba(189,183,171,0.28)';for(const n of s.nodes){ctx.beginPath();ctx.arc(n.x,n.y,1.4,0,6.283);ctx.fill()}
+  if(t&&s.edges.length&&s.packets.length<18&&Math.random()<.08){const [a,b]=s.edges[Math.floor(Math.random()*s.edges.length)];const f=Math.random()<.5;s.packets.push({a:f?a:b,b:f?b:a,t:0,sp:.004+Math.random()*.008,red:Math.random()<.15})}
+  for(const p of s.packets){p.t+=p.sp;const A=s.nodes[p.a],Bn=s.nodes[p.b];const x=A.x+(Bn.x-A.x)*p.t,y=A.y+(Bn.y-A.y)*p.t,tx=A.x+(Bn.x-A.x)*Math.max(0,p.t-.3),ty=A.y+(Bn.y-A.y)*Math.max(0,p.t-.3);
+    const col=p.red?'200,54,43':'224,164,58';const g=ctx.createLinearGradient(tx,ty,x,y);g.addColorStop(0,'rgba('+col+',0)');g.addColorStop(1,'rgba('+col+',.85)');
+    ctx.strokeStyle=g;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(x,y);ctx.stroke();ctx.fillStyle='rgba('+col+',1)';ctx.beginPath();ctx.arc(x,y,1.8,0,6.283);ctx.fill()}
+  s.packets=s.packets.filter(p=>p.t<1);
+});
+// rain: slanted streaks; the mouse tilts the wind
+for(const c of $$('canvas[data-rain]'))canvasLoop(c,(w,h)=>{
+  const soft=c.dataset.soft!==undefined,n=Math.round(w*h/(soft?9000:5000));
+  return {soft,drops:Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,l:8+Math.random()*18,v:7+Math.random()*9,a:.05+Math.random()*.12}))};
+},(ctx,w,h,s,t)=>{
+  ctx.clearRect(0,0,w,h);const wind=-1.6+(mouse.x-.5)*2.4;ctx.lineWidth=1;
+  for(const d of s.drops){if(t){d.y+=d.v;d.x+=wind*d.v*.25;if(d.y>h){d.y=-d.l;d.x=Math.random()*w}if(d.x<-20)d.x=w+10;if(d.x>w+20)d.x=-10}
+    ctx.strokeStyle='rgba(200,206,220,'+(s.soft?d.a*.6:d.a)+')';ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-wind*d.l*.25,d.y-d.l);ctx.stroke()}
+});
+
+/* ---------- slide timelines ---------- */
+const fmt=(el,v)=>el.textContent=(el.dataset.pre||'')+Math.round(v).toLocaleString('en-US')+(el.dataset.suf||'');
+if(!motion){$('#lid').setAttribute('opacity','0')}
+else{
+gsap.registerPlugin(ScrollTrigger,SplitText,DrawSVGPlugin,MotionPathPlugin,ScrambleTextPlugin,ScrollToPlugin);
+gsap.defaults({ease:'power3.out',duration:.8});
+
+const whenVisible=(el,tl)=>{tl.pause();new IntersectionObserver(([e])=>e.isIntersecting?tl.play():tl.pause(),{threshold:.2}).observe(el)};
+
+// base: headline words rise out of a padded mask (descenders are not clipped), then [data-rv] items rise in
+const base=sec=>{
+  const tl=gsap.timeline({paused:true});
+  const h=$('[data-split]',sec);
+  if(h){const st=SplitText.create(h,{type:'words,lines',mask:'lines'});
+    for(const m of st.masks){m.style.padding='0.08em 0 0.18em';m.style.margin='-0.08em 0 -0.18em'}
+    tl.from(st.words,{yPercent:120,duration:1.1,stagger:.045,ease:'expo.out'},0)}
+  const rv=$$('[data-rv]',sec);
+  if(rv.length)tl.from(rv,{y:30,autoAlpha:0,stagger:.09,duration:.9},h?.25:0);
+  $$('[data-count]',sec).forEach(el=>{const o={v:0};tl.to(o,{v:+el.dataset.count,duration:1.4,ease:'power2.out',onUpdate:()=>fmt(el,o.v)},.45)});
+  return tl;
+};
+const T={};secs.forEach(sec=>T[sec.id]=base(sec));
+
+// 01 cover: scanner reveals the sketch, the stamp slams down; the copy drifts away on scroll
+T.cover.to('#caseNo',{duration:1.3,scrambleText:{text:'164-2111',chars:'0123456789-',speed:.5}},.35)
+  .from('#cover .frame',{clipPath:'inset(0 0 100% 0)',duration:1.6,ease:'power2.inOut'},.3)
+  .fromTo('#cover .scan',{top:'0%',autoAlpha:1},{top:'100%',duration:1.6,ease:'power2.inOut'},.3)
+  .to('#cover .scan',{autoAlpha:0,duration:.3},1.9)
+  .from('#cover .corner',{autoAlpha:0,scale:.4,stagger:.1,duration:.5},1.6)
+  .from('#cover figcaption',{autoAlpha:0,y:8},1.8)
+  .from('#unsolved',{scale:2.6,autoAlpha:0,rotate:-18,duration:.38,ease:'power4.in'},2.1)
+  .to('#cover .portrait',{keyframes:{x:[0,-6,5,-3,0],y:[0,3,-2,1,0]},duration:.3,ease:'none'},2.48);
+gsap.to('#cover .copy',{yPercent:14,autoAlpha:.2,ease:'none',scrollTrigger:{trigger:'#cover',start:'top top',end:'bottom top',scrub:true}});
+
+// 02 fuselage draws, seats fill row by row from the nose, 18C drops in; the press name scrambles in
+T.passenger.from('#fuse',{drawSVG:0,duration:1.4,ease:'power1.inOut'},.3)
+  .from('#seats .seat',{autoAlpha:0,scale:0,transformOrigin:'50% 50%',duration:.25,stagger:.012,ease:'back.out(2)'},.6)
+  .from('#seat18c',{autoAlpha:0,scale:3,transformOrigin:'86px 585px',duration:.5,ease:'power4.in'},2)
+  .to('#dbname',{duration:1.3,scrambleText:{text:'D.B. Cooper',chars:'ABCDEFGHIJKLMNOPQRSTUVWXYZ.',speed:.4}},1.4);
+
+// 03 steps arrive like a conversation; the whisper "types" first; the briefcase draws, the lid lifts a little
+{const tl=T.note, typing=$('#note .typing'), said=$('#note .said');
+ gsap.set('#lid',{attr:{opacity:1}});
+ tl.from('#noteSteps li',{x:-20,autoAlpha:0,stagger:.9,duration:.6},.5)
+   .set(said,{autoAlpha:0},0)
+   .call(()=>{typing.style.display='inline-flex'},null,2.3)
+   .call(()=>{typing.style.display='none'},null,3.1)
+   .to(said,{autoAlpha:1,duration:.5},3.1)
+   .from('#note .cl',{drawSVG:0,duration:1.2,ease:'power1.inOut'},.6)
+   .from('#lid',{autoAlpha:0,duration:.5},1.4)
+   .to('#lid',{scaleY:.16,transformOrigin:'50% 0%',duration:1.1,ease:'power2.inOut'},3.4)
+   .from('#note .sticks rect',{y:20,autoAlpha:0,stagger:.08,duration:.4},3.8)
+   .from('#note .batt',{autoAlpha:0,duration:.4},4)
+   .from('#note .wire',{drawSVG:0,stagger:.15,duration:.8,ease:'power1.inOut'},4.1);}
+
+// 04 bill counter + live serial log; the plane circles Seattle
+{const o={v:0},el=$('#billCount');T.demands.to(o,{v:10000,duration:2.4,ease:'power1.inOut',onUpdate:()=>el.textContent=Math.round(o.v).toLocaleString('en-US')},.6);
+ const box=$('#serials');const log=gsap.timeline({repeat:-1});
+ log.add(()=>{const ln=logLine();box.appendChild(ln);gsap.from(ln,{autoAlpha:0,y:6,duration:.3});while(box.children.length>6)box.firstElementChild.remove()}).to({},{duration:.45});
+ whenVisible($('#demands'),log);
+ $('#orbitPlane').removeAttribute('transform');
+ const orbit=gsap.to('#orbitPlane',{motionPath:{path:'#orbitPath',align:'#orbitPath',alignOrigin:[.5,.5],autoRotate:true},duration:4,ease:'none',repeat:-1});
+ whenVisible($('#demands'),orbit);}
+
+// 05 checklist ticks one by one; the 727 draws line by line; the rear stairs swing down; "pilot? soldier? paratrooper?" cycles
+T.orders.from('#checks li',{x:-16,autoAlpha:0,stagger:.8,duration:.5},1.3)
+  .from('#checks li',{color:'#7F8695',stagger:.8,duration:.4},1.6)
+  .from('#checks .tick',{drawSVG:0,stagger:.8,duration:.35,ease:'power2.out'},1.6)
+  .from('#orders .ln',{drawSVG:0,stagger:.08,duration:1.1,ease:'power2.inOut'},.3)
+  .from('#orders .win circle',{autoAlpha:0,stagger:.025,duration:.2},1.3)
+  .from('#stairs',{rotate:47,svgOrigin:'150 140',duration:1.4,ease:'power2.inOut'},2.4)
+  .from('#stairLabel',{autoAlpha:0,x:-10,duration:.6},3.4);
+{const words=['a pilot?','a soldier?','a paratrooper?'],w=$('#whoWord');const cyc=gsap.timeline({repeat:-1,delay:1});
+ words.forEach(t=>cyc.to(w,{duration:.8,scrambleText:{text:t,chars:'abcdefghijklmnopqrstuvwxyz',speed:.6}}).to({},{duration:1.4}));
+ whenVisible($('#orders'),cyc);}
+
+// 06 route draws, the plane and two jets fly, the bump (flash + shake) at the jump, the plane flies on empty
+{const tl=T.jump,mp=(p,d)=>({motionPath:{path:p,align:p,alignOrigin:[.5,.5],autoRotate:true},duration:d,ease:'power1.inOut'});
+ $$('#plane,.fighter').forEach(el=>el.removeAttribute('transform'));gsap.set(['#plane','.fighter'],{autoAlpha:0});
+ tl.from('#river',{drawSVG:0,duration:1.4,ease:'power1.inOut'},.2)
+   .from('#routeA',{drawSVG:0,duration:2.2,ease:'power1.inOut'},.7)
+   .set('#plane',{autoAlpha:1},.7).to('#plane',mp('#routeA',2.2),.7)
+   .set('.fighter',{autoAlpha:1},1.1).to('.fighter',{...mp('#routeA',2.2),stagger:.25},1.1)
+   .from('#jumpPt',{autoAlpha:0,scale:.3,transformOrigin:'246px 232px',duration:.5,ease:'back.out(2)'},2.9)
+   .to('#flash',{opacity:.12,duration:.06,yoyo:true,repeat:1},2.9)
+   .to('#jump .map',{keyframes:{x:[0,-7,6,-3,0],y:[0,4,-3,1,0]},duration:.35,ease:'none'},2.9)
+   .from('#routeB',{drawSVG:0,duration:2.4,ease:'power1.inOut'},3.3)
+   .to('#plane',mp('#routeB',2.4),3.3)
+   .to('.fighter',{...mp('#routeB',2.4),stagger:.25},3.5)
+   .to(['#plane','.fighter'],{opacity:.45,duration:.4},5.9);}
+
+// 07 evidence tags swing on their strings; the year runs 1971 → 1980 and the ticks fill
+{const tl=T.reno,y=$('#year'),o={v:1971};
+ tl.from('#etags .etag',{rotate:-28,y:-30,autoAlpha:0,transformOrigin:'50% 0%',duration:1.6,stagger:.25,ease:'elastic.out(1,0.35)'},.8)
+   .to(o,{v:1980,duration:2.6,ease:'power1.inOut',onUpdate:()=>y.textContent=Math.round(o.v)},1.6)
+   .from('#ticks i',{scaleX:0,duration:.26,stagger:.28,ease:'none'},1.6);
+ $$('#etags .etag').forEach((el,i)=>tl.to('#camflash',{opacity:.2,duration:.05,yoyo:true,repeat:1,ease:'none'},1+i*.25).fromTo(el,{filter:'brightness(1.9)'},{filter:'brightness(1)',duration:.6},1+i*.25));}
+
+// 08 bills fall, the found bar fills, the stamp hits, the questions arrive
+{const tl=T.money;
+ $$('.bill').forEach((b,i)=>{const d=B[i];tl.fromTo(b,{y:0,autoAlpha:0,rotate:d[2]},{y:()=>innerHeight*d[1]/100+60,autoAlpha:.55,rotate:d[3],duration:2+Math.random()*.8,ease:'power1.out'},i*.12)});
+ tl.from('#foundBar',{scaleX:0,transformOrigin:'0 50%',duration:1,ease:'power2.out'},1.2)
+   .from('#match',{scale:2.4,autoAlpha:0,rotate:-20,duration:.35,ease:'power4.in'},1.9)
+   .from('#qs li',{x:20,autoAlpha:0,stagger:.3,duration:.6},1.2);}
+
+// 09 800 cells appear at random, three turn red, the files flip in, the 2016 stamp lands
+T.suspects.from('#strip i',{opacity:0,duration:.2,stagger:{amount:1.4,from:'random'}},.4)
+  .fromTo('#sweep',{left:'0%',opacity:1},{left:'100%',duration:1.1,ease:'power1.inOut'},.8).to('#sweep',{opacity:0,duration:.2},1.9)
+  .from('#strip i.hit',{scale:4,duration:.4,ease:'power4.in',stagger:.15},1.9)
+  .from('#files .file',{rotateY:-75,autoAlpha:0,transformOrigin:'0% 50%',duration:1,stagger:.18,ease:'power3.out'},2.1)
+  .from('#closedStamp',{scale:2.4,autoAlpha:0,rotate:-18,duration:.35,ease:'power4.in'},3.2);
+
+// 10 tie and parachute draw, the lens sweeps in; a scanner beam passes over the last sentence as you scroll
+T.clues.from('#tiePath',{drawSVG:0,duration:1.4,ease:'power1.inOut'},.5)
+  .from('#lens',{x:60,y:60,autoAlpha:0,duration:1},1.2)
+  .from('#clues .chute',{drawSVG:0,stagger:.15,duration:1,ease:'power1.inOut'},.9);
+gsap.timeline({scrollTrigger:{trigger:'#clues',start:'top 70%',end:'top -30%',scrub:true}})
+  .fromTo('#beam',{scaleX:0,opacity:1},{scaleX:1,duration:1,ease:'none'})
+  .to('#beam',{opacity:.35,duration:.4,ease:'none'});
+
+// 11 the light grows as the last slide arrives
+gsap.fromTo('#orb',{scale:.5,autoAlpha:.2},{scale:1.1,autoAlpha:1,ease:'none',scrollTrigger:{trigger:'#close',start:'top bottom',end:'center center',scrub:true}});
+
+/* ---------- three.js 3D scenes (progressive: the 2D versions stay when WebGL is missing or motion is reduced) ----------
+   Every scene: ACES tone mapping, its own renderer that only draws while on screen, optional bloom (EffectComposer +
+   UnrealBloomPass) and studio reflections (RoomEnvironment). Story beats are driven from the slide's GSAP timeline. */
+const has3D=(()=>{try{const c=document.createElement('canvas');return !!(window.THREE&&THREE.EffectComposer&&(c.getContext('webgl2')||c.getContext('webgl')))}catch(e){return false}})();
+if(has3D){
+const mouse3={x:0,y:0};
+addEventListener('pointermove',e=>{mouse3.x=e.clientX/innerWidth*2-1;mouse3.y=e.clientY/innerHeight*2-1},{passive:true});
+const follow=(m,dt,k=3)=>{const a=1-Math.exp(-dt*k);m.x+=(mouse3.x-m.x)*a;m.y+=(mouse3.y-m.y)*a;return m};
+const ss=t=>t*t*(3-2*t);
+const hdr=(r,g,b)=>new THREE.Color(r,g,b); // colours above 1.0 so bloom picks them up
+
+const stage=(container,build,opt={})=>{
+  let renderer;try{renderer=new THREE.WebGLRenderer({antialias:!opt.bloom,alpha:opt.bg==null,powerPreference:'high-performance'})}catch(e){return null}
+  const dpr=Math.min(devicePixelRatio||1,opt.full?1.25:2);renderer.setPixelRatio(dpr);
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=opt.exposure||1;
+  if(opt.shadows){renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap}
+  renderer.setClearColor(opt.bg==null?0:opt.bg,opt.bg==null?0:1);
+  container.prepend(renderer.domElement);
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,300);
+  if(opt.env){const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;scene.environmentIntensity=opt.env;pm.dispose()}
+  let composer=null,bloom=null;
+  if(opt.bloom){composer=new THREE.EffectComposer(renderer);composer.addPass(new THREE.RenderPass(scene,camera));
+    bloom=new THREE.UnrealBloomPass(new THREE.Vector2(256,256),opt.bloom[0],opt.bloom[1],opt.bloom[2]);composer.addPass(bloom);composer.addPass(new THREE.OutputPass())}
+  const api=build(scene,camera,{renderer,bloom})||{};let w=0,h=0;
+  const size=()=>{w=container.clientWidth;h=container.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);
+    if(composer){composer.setPixelRatio(dpr);composer.setSize(w,h)}camera.aspect=w/h;camera.updateProjectionMatrix();api.resize&&api.resize(w,h)};
+  const clock=new THREE.Clock();let raf=0,vis=false;
+  const frame=()=>{const dt=Math.min(clock.getDelta(),.05);api.update&&api.update(dt,clock.elapsedTime,w,h);composer?composer.render(dt):renderer.render(scene,camera)};
+  const loop=()=>{frame();raf=vis?requestAnimationFrame(loop):0};
+  new ResizeObserver(()=>{size();frame()}).observe(container);size();
+  new IntersectionObserver(([e])=>{vis=e.isIntersecting;if(vis&&!raf){clock.getDelta();raf=requestAnimationFrame(loop)}},{rootMargin:'120px'}).observe(container);
+  frame();return api;
+};
+const toScreen=(v,camera,w,h,el)=>{const p=v.clone().project(camera);el.style.transform='translate('+((p.x+1)/2*w).toFixed(1)+'px,'+((1-p.y)/2*h).toFixed(1)+'px)'};
+const label=(parent,text,cls)=>{const s=document.createElement('span');s.className='lbl3d '+(cls||'');s.textContent=text;parent.appendChild(s);return s};
+const canvasTex=(w,h,draw,srgb=true)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const glowTex=canvasTex(128,128,(x,w,h)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.2,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
+const cloudTex=canvasTex(256,256,(x,w,h)=>{let s=3;const r=()=>((s=(s*16807)%2147483647)/2147483647);
+  for(let i=0;i<46;i++){const rad=18+r()*58,cx=w/2+(r()-.5)*w*.55,cy=h/2+(r()-.5)*h*.3;const g=x.createRadialGradient(cx,cy,0,cx,cy,rad);g.addColorStop(0,'rgba(255,255,255,.16)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}});
+
+// Boeing 727 from primitives: nose toward +x, T-tail, three rear engines, livery with lit windows, gear and rear airstair on hinges
+function build727(o={}){
+  const g=new THREE.Group();
+  const rAt=y=>y>2.3?.5*Math.sqrt(Math.max(0,1-((y-2.3)/1.32)**2)):y<-1.6?.5*Math.pow(Math.max(0,1-Math.pow((-1.6-y)/2.02,1.6)),.7):.5;
+  const prof=[];for(let i=0;i<=72;i++){const y=-3.6+7.2*i/72;prof.push(new THREE.Vector2(i===0||i===72?0:Math.max(rAt(y),.002),y))}
+  // livery: canvas x = around the body (u), canvas y = along it (top = nose). Top of the body is u = .75
+  const W=512,H=1024,win=[];
+  const liv=canvasTex(W,H,(x)=>{
+    const g1=x.createLinearGradient(0,0,W,0);g1.addColorStop(0,'#0b0c0f');g1.addColorStop(.5,'#1b1d22');g1.addColorStop(1,'#0b0c0f');x.fillStyle=g1;x.fillRect(0,0,W,H);
+    x.fillStyle='#121317';x.fillRect(.53*W,0,.44*W,H);
+    for(const u of[.545,.955]){x.fillStyle='#2a2d34';x.fillRect((u-.02)*W,H*.04,.04*W,H*.9);x.fillStyle='#C8362B';x.fillRect((u+(u<.75?-.034:.026))*W,H*.06,.008*W,H*.86);x.fillStyle='#E0A43A';x.fillRect((u+(u<.75?-.046:.038))*W,H*.06,.008*W,H*.86)}
+    x.fillStyle='#cfd8e6';for(let v=.16;v<.8;v+=.019)for(const u of[.545,.955]){x.fillRect((u-.006)*W,v*H,.012*W,.008*H);win.push([u,v])}
+    x.fillStyle='#0d1220';for(const u of[.69,.75,.81])x.fillRect((u-.022)*W,.062*H,.044*W,.02*H);
+  });
+  const emi=canvasTex(W,H,(x)=>{x.fillStyle='#000';x.fillRect(0,0,W,H);x.fillStyle='#ffb347';for(const [u,v] of win)x.fillRect((u-.006)*W,v*H,.012*W,.008*H);x.fillStyle='#3a5a8a';for(const u of[.69,.75,.81])x.fillRect((u-.022)*W,.062*H,.044*W,.02*H)});
+  const skin=new THREE.MeshStandardMaterial({map:liv,emissiveMap:emi,emissive:0xffffff,emissiveIntensity:o.light?.6:2.2,metalness:.55,roughness:.26,envMapIntensity:3});
+  const metal=new THREE.MeshStandardMaterial({color:0x2c2f36,metalness:.7,roughness:.26,envMapIntensity:3});
+  const white=new THREE.MeshStandardMaterial({color:0x1a1c21,metalness:.5,roughness:.24,envMapIntensity:3.2});
+  const dark=new THREE.MeshStandardMaterial({color:0x0b0d12,metalness:.2,roughness:.6});
+  const fus=new THREE.Mesh(new THREE.LatheGeometry(prof,48),skin);fus.rotation.z=-Math.PI/2;g.add(fus);
+  const ext=(pts,depth,bev)=>{const geo=new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([a,b])=>new THREE.Vector2(a,b))),{depth,bevelEnabled:!!bev,bevelThickness:.015,bevelSize:.015,bevelSegments:2});geo.translate(0,0,-depth/2);return geo};
+  const wing=ext([[.7,.45],[-.8,.45],[-2,3.3],[-1.45,3.3]],.06,1),stab=ext([[-3.35,0],[-4.05,0],[-4.5,1.45],[-4.1,1.45]],.05,1);
+  for(const s of[1,-1]){const m=new THREE.Mesh(wing,metal);m.rotation.x=Math.PI/2*s;m.position.y=-.25;g.add(m);const t=new THREE.Mesh(stab,white);t.rotation.x=Math.PI/2*s;t.position.y=2;g.add(t)}
+  const fin=new THREE.Mesh(ext([[-2.3,.35],[-3.55,.35],[-4.05,2],[-3.45,2]],.07,1),white);g.add(fin);
+  const finBand=new THREE.Mesh(ext([[-3.2,1.2],[-3.9,1.2],[-4.0,1.45],[-3.33,1.45]],.075),new THREE.MeshStandardMaterial({color:0xC8362B,metalness:.3,roughness:.4}));g.add(finBand);
+  const nacelle=new THREE.CylinderGeometry(.24,.2,1.1,24);nacelle.rotateZ(Math.PI/2);const intake=new THREE.CircleGeometry(.2,24).rotateY(Math.PI/2);
+  for(const z of[.8,-.8]){const e=new THREE.Mesh(nacelle,metal);e.position.set(-2.55,.2,z);g.add(e);const d=new THREE.Mesh(intake,dark);d.position.set(-2.0,.2,z);g.add(d);const p=new THREE.Mesh(new THREE.BoxGeometry(.4,.08,.34),metal);p.position.set(-2.5,.2,z*.68);g.add(p)}
+  const ce=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.8,24).rotateZ(Math.PI/2),metal);ce.position.set(-2.7,.62,0);g.add(ce);
+  // landing gear (folds into the body)
+  const strut=new THREE.MeshStandardMaterial({color:0x6b7079,metalness:.85,roughness:.3}),tire=new THREE.MeshStandardMaterial({color:0x111214,roughness:.85});
+  const leg=(x,z,len)=>{const piv=new THREE.Group();piv.position.set(x,-.3,z);const s=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,len,10),strut);s.position.y=-len/2;piv.add(s);
+    for(const dz of[-.07,.07]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.06,20).rotateX(Math.PI/2),tire);wh.position.set(0,-len,dz);piv.add(wh)}g.add(piv);return piv};
+  const legs=[leg(-.45,.72,.55),leg(-.45,-.72,.55),leg(2.55,0,.48)];
+  const gear=k=>{legs[0].rotation.x=(1-k)*Math.PI/2;legs[1].rotation.x=-(1-k)*Math.PI/2;legs[2].rotation.z=-(1-k)*Math.PI/2;legs.forEach(l=>l.visible=k>.03)};gear(o.gear||0);
+  // rear airstair
+  const hinge=new THREE.Group();hinge.position.set(-2.25,-.45,0);
+  const stair=new THREE.Group();const sm=new THREE.MeshStandardMaterial({color:0xE0A43A,emissive:0x6a420c,metalness:.4,roughness:.45});
+  stair.add(new THREE.Mesh(new THREE.BoxGeometry(1.25,.04,.46).translate(-.62,0,0),sm));
+  for(let i=1;i<6;i++){const st=new THREE.Mesh(new THREE.BoxGeometry(.04,.06,.42),sm);st.position.set(-i*.21,.04,0);stair.add(st)}
+  hinge.add(stair);g.add(hinge);hinge.rotation.z=-.25;
+  // navigation lights: red left wingtip, green right, white tail strobe, red belly beacon
+  const nav=(c,x,y,z,r=.04)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,10,10),new THREE.MeshBasicMaterial({color:c}));m.position.set(x,y,z);g.add(m);
+    const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:c.clone().multiplyScalar(.14),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));halo.scale.setScalar(r*14);m.add(halo);return m};
+  nav(hdr(6,.4,.3),-1.72,-.25,3.33);nav(hdr(.3,5,.8),-1.72,-.25,-3.33);
+  const strobe=nav(hdr(9,9,9),-4.35,2.05,0,.05),beacon=nav(hdr(7,.5,.3),0,-.52,0,.05);
+  const blink=t=>{const s=t%1.2;strobe.visible=s<.06||(s>.18&&s<.24);beacon.visible=(t%1.6)<.5};
+  return {g,hinge,tip:new THREE.Vector3(-1.25,0,0),gear,blink};
+}
+
+// abstract line-art 727 in the style of the slide-6 map: dark glass body, glowing contour lines, lit window dots, amber airstair
+function lineArt727(p){
+  const fill=new THREE.MeshBasicMaterial({color:0x0b0d12,transparent:true,opacity:.86,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+  const lineM=new THREE.LineBasicMaterial({color:0xd8d1c1,transparent:true,opacity:.9});
+  const faintM=new THREE.LineBasicMaterial({color:0x8a93a8,transparent:true,opacity:.32});
+  const amberM=new THREE.LineBasicMaterial({color:0xf0b44a});
+  const redM=new THREE.LineBasicMaterial({color:0xe0564a});
+  const ringM=new THREE.LineBasicMaterial({color:0xd8d1c1,transparent:true,opacity:.45});
+  const seg=(pts,m)=>{const l=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),m);l.renderOrder=5;return l};
+  p.hinge.traverse(o=>{o.userData.stair=true});
+  const meshes=[];p.g.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial)meshes.push(o)});
+  for(const o of meshes){
+    const geo=o.geometry;o.material=fill;
+    if(geo.type==='LatheGeometry'){
+      const P=geo.parameters.points,rA=y=>{let best=P[0];for(const q of P)if(Math.abs(q.y-y)<Math.abs(best.y-y))best=q;return best.x};
+      const ring=[],str=[],cheat=[],N=48;
+      for(let k=3;k<P.length-2;k+=5){const r=P[k].x,y=P[k].y;for(let i=0;i<N;i++){const a=i/N*Math.PI*2,b=(i+1)/N*Math.PI*2;ring.push(new THREE.Vector3(Math.sin(a)*r,y,Math.cos(a)*r),new THREE.Vector3(Math.sin(b)*r,y,Math.cos(b)*r))}}
+      const along=(u,arr)=>{const ph=u*Math.PI*2;for(let k=0;k<P.length-1;k++)arr.push(new THREE.Vector3(Math.sin(ph)*P[k].x,P[k].y,Math.cos(ph)*P[k].x),new THREE.Vector3(Math.sin(ph)*P[k+1].x,P[k+1].y,Math.cos(ph)*P[k+1].x))};
+      for(let i=0;i<16;i++)along(i/16,str);
+      along(.52,cheat);along(.98,cheat);
+      o.add(seg(ring,ringM),seg(str,faintM),seg(cheat,redM));
+      // cabin windows and the cockpit as glowing dots
+      const wp=[],cp=[];
+      for(let v=.16;v<.8;v+=.019)for(const u of[.545,.955]){const y=3.6-7.2*v,r=rA(y)*1.02,ph=u*Math.PI*2;wp.push(new THREE.Vector3(Math.sin(ph)*r,y,Math.cos(ph)*r))}
+      for(const u of[.69,.75,.81]){const y=3.6-7.2*.072,r=rA(y)*1.03,ph=u*Math.PI*2;cp.push(new THREE.Vector3(Math.sin(ph)*r,y,Math.cos(ph)*r))}
+      for(const [pts,c,sz] of[[wp,0xffd08a,.24],[cp,0xa8c8ff,.3]]){const d=new THREE.Points(new THREE.BufferGeometry().setFromPoints(pts),new THREE.PointsMaterial({color:c,size:sz,map:glowTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));d.renderOrder=10;o.add(d)}
+      continue}
+    const pr=geo.parameters||{};
+    if(geo.type==='CylinderGeometry'&&pr.radiusTop<.05){const h=pr.height/2;o.add(seg([new THREE.Vector3(0,-h,0),new THREE.Vector3(0,h,0)],lineM));continue}
+    {const l=new THREE.LineSegments(new THREE.EdgesGeometry(geo,28),o.userData.stair?amberM:lineM);l.renderOrder=5;o.add(l)}
+    if(o.userData.stair){o.material=new THREE.MeshBasicMaterial({color:0x3a2a10,transparent:true,opacity:.7})}
+  }
+  return p;
+}
+
+/* A · slide 5: each order on the checklist happens to the 727: it banks toward Mexico City, drops lower, slows down,
+   lowers the landing gear, and finally the rear stairs swing open */
+{const box=$('#jet3d');const st={in:0,bank:0,alt:0,slow:0,gear:0,stairs:0};
+ const api=box&&stage(box,(scene,camera)=>{
+  camera.fov=30;
+  const key=new THREE.DirectionalLight(0xfff1dc,1.7);key.position.set(3,5,8);scene.add(key);
+  const rim=new THREE.DirectionalLight(0xE0A43A,2.4);rim.position.set(-6,2,-6);scene.add(rim);
+  const under=new THREE.DirectionalLight(0x6f82b0,1);under.position.set(0,-6,3);scene.add(under);
+  const p=lineArt727(build727({gear:0}));p.g.rotation.order='YZX';scene.add(p.g);
+  // wind: streaks and far clouds stream past in the plane's direction; slower after "fly slowly"
+  const wind=new THREE.Group();scene.add(wind);const NS=140,sg=new THREE.BufferGeometry(),sp=new Float32Array(NS*6),sl=[];
+  for(let i=0;i<NS;i++){const x=(Math.random()-.5)*18,y=(Math.random()-.5)*6,z=(Math.random()-.5)*7-1,l=.5+Math.random()*1.4;sl.push(l);sp.set([x,y,z,x+l,y,z],i*6)}
+  sg.setAttribute('position',new THREE.BufferAttribute(sp,3));wind.add(new THREE.LineSegments(sg,new THREE.LineBasicMaterial({color:0x8a93a8,transparent:true,opacity:.16})));
+  const clouds=Array.from({length:7},(_,i)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,color:0x8c96ad,transparent:true,opacity:.07,depthWrite:false}));s.position.set(-9+i*3,(Math.random()-.5)*4,-6-Math.random()*4);s.scale.set(6+Math.random()*4,3+Math.random()*2,1);wind.add(s);return s});
+  const tag=$('#stairTag'),w3=new THREE.Vector3(),m={x:0,y:0};
+  return {update(dt,t,w,h){follow(m,dt);const e=st.in,spd=(1-.68*st.slow)*(.35+.65*e);
+    camera.position.set(m.x*.7,-.85-m.y*.35,10.2);camera.lookAt(-.6,.15,0);
+    const yaw=.18+Math.sin(t*.3)*.45+m.x*1.3+(1-e)*.8+st.bank*.35;
+    p.g.position.set(-11*(1-e)*(1-e),.55-st.alt*.6+Math.sin(t*1.1)*.05,0);
+    p.g.rotation.set(st.bank*.45+Math.sin(t*.7)*.04+m.x*.25,yaw,-.12*Math.sin(Math.PI*st.alt)+Math.sin(t*.9)*.05-m.y*.35);
+    p.gear(st.gear);p.hinge.rotation.z=-.25+st.stairs*.85;p.blink(t);
+    wind.rotation.y=yaw;
+    for(let i=0;i<NS;i++){let x=sp[i*6]-dt*14*spd;if(x<-9)x+=18;sp[i*6]=x;sp[i*6+3]=x+sl[i]}sg.attributes.position.needsUpdate=true;
+    for(const c of clouds){c.position.x-=dt*2.2*spd;if(c.position.x<-12)c.position.x+=21}
+    w3.copy(p.tip);p.hinge.localToWorld(w3);toScreen(w3,camera,w,h,tag)}};
+ },{env:.3,exposure:.9});
+ if(api){$('#orders').classList.add('has3d');gsap.set('#stairTag',{autoAlpha:0});
+  T.orders.to(st,{in:1,duration:2,ease:'power3.out'},.2)
+    .to(st,{bank:1,duration:.8,ease:'power2.inOut'},1.6).to(st,{bank:0,duration:1,ease:'power2.inOut'},2.4)
+    .to(st,{alt:1,duration:1.5,ease:'power2.inOut'},2.4)
+    .to(st,{slow:1,duration:1.2,ease:'power2.out'},3.2)
+    .to(st,{gear:1,duration:1.2,ease:'power2.inOut'},4)
+    .to(st,{stairs:1,duration:1.5,ease:'power2.inOut'},4.8)
+    .to('#stairTag',{autoAlpha:1,duration:.5},5.9)}}
+
+/* B · slide 6: the flight over moonlit 3D terrain; glowing route, city lights, nav lights, jet trails;
+   the camera pushes in on the jump at 8:13 and pulls back as the plane flies on empty */
+{const box=$('#map3d');const st={p:0,mark:0,chute:0,focus:0,wave:0};let jf=.375;
+ const api=box&&stage(box,(scene,camera)=>{
+  camera.fov=34;scene.fog=new THREE.Fog(0x131722,13,27);
+  scene.add(new THREE.HemisphereLight(0x8a96b8,0x0b0c10,.85));
+  const moon=new THREE.DirectionalLight(0xc4d0f0,3.2);moon.position.set(-5,6,-3);scene.add(moon);
+  const S=(sx,sy)=>new THREE.Vector3((sx-260)/52,0,(sy-310)/52);
+  const peaks=[[1.35,-3.85,.95],[.77,-1.83,.6],[1.35,-.2,.8],[1.9,2.6,.55]];
+  const H=(x,z)=>{let y=.55*Math.exp(-((x-2.4)**2)/.5)*(.75+.25*Math.sin(z*1.9+1))+.25*Math.exp(-((x+3.4)**2)/.35)*(.8+.2*Math.sin(z*2.3));
+    for(const [px,pz,ph] of peaks)y+=ph*Math.exp(-((x-px)**2+(z-pz)**2)/.09);
+    return y+.04*Math.sin(x*3.1+z*2.2)+.03*Math.sin(x*5.3-z*4.1)};
+  const ramp=[[0,0x0b1316],[.14,0x14211f],[.45,0x2b303b],[.75,0xc9d2e3]].map(([a,c])=>[a,new THREE.Color(c)]),tc=new THREE.Color();
+  const colorAt=y=>{for(let i=1;i<ramp.length;i++)if(y<=ramp[i][0])return tc.copy(ramp[i-1][1]).lerp(ramp[i][1],(y-ramp[i-1][0])/(ramp[i][0]-ramp[i-1][0]));return tc.copy(ramp[ramp.length-1][1])};
+  const terr=(sx,sz,col)=>{const geo=new THREE.PlaneGeometry(11,13,sx,sz);geo.rotateX(-Math.PI/2);const a=geo.attributes.position,c=col?new Float32Array(a.count*3):null;
+    for(let i=0;i<a.count;i++){const y=H(a.getX(i),a.getZ(i));a.setY(i,y);if(c){colorAt(Math.max(0,y)).toArray(c,i*3);const n=.9+Math.random()*.2;c[i*3]*=n;c[i*3+1]*=n;c[i*3+2]*=n}}
+    if(c)geo.setAttribute('color',new THREE.BufferAttribute(c,3));geo.computeVertexNormals();return geo};
+  scene.add(new THREE.Mesh(terr(150,176,true),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,flatShading:true})));
+  const wire=new THREE.LineSegments(new THREE.WireframeGeometry(terr(44,52)),new THREE.LineBasicMaterial({color:0x3a4762,transparent:true,opacity:.14}));wire.position.y=.004;scene.add(wire);
+  const ocean=new THREE.Mesh(new THREE.PlaneGeometry(2.2,13),new THREE.MeshStandardMaterial({color:0x0a1525,roughness:.3,metalness:.3}));ocean.rotation.x=-Math.PI/2;ocean.position.set(-4.6,.035,0);scene.add(ocean);
+  const sample=(id,n,alt)=>{const el=$(id),L=el.getTotalLength(),out=[];for(let i=0;i<=n;i++){const q=el.getPointAtLength(L*i/n),v=S(q.x,q.y);v.y=alt==null?H(v.x,v.z)+.03:alt;out.push(v)}return out};
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sample('#river',90)),160,.016,6),new THREE.MeshBasicMaterial({color:hdr(.3,.55,1.1)})));
+  const A=sample('#routeA',120,1.25),Bp=sample('#routeB',200,1.25),cA=new THREE.CatmullRomCurve3(A),cB=new THREE.CatmullRomCurve3(Bp);
+  const NA=A.length-1,NB=Bp.length-1;jf=NA/(NA+NB);
+  const tube=(c,n,col,op)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(c,n,.022,8),new THREE.MeshBasicMaterial({color:col,transparent:op<1,opacity:op}));m.geometry.setDrawRange(0,0);scene.add(m);
+    const gl=new THREE.Mesh(new THREE.TubeGeometry(c,n,.075,8),new THREE.MeshBasicMaterial({color:0xE0A43A,transparent:true,opacity:.16*op,blending:THREE.AdditiveBlending,depthWrite:false}));gl.geometry.setDrawRange(0,0);scene.add(gl);m.userData.glow=gl;return m};
+  const tA=tube(cA,160,hdr(3.2,2,.6),1),tB=tube(cB,240,hdr(1.6,1,.3),.75);
+  const shadowPts=A.concat(Bp).map(v=>new THREE.Vector3(v.x,H(v.x,v.z)+.02,v.z));
+  const shadow=new THREE.Line(new THREE.BufferGeometry().setFromPoints(shadowPts),new THREE.LineDashedMaterial({color:0xE0A43A,transparent:true,opacity:.3,dashSize:.08,gapSize:.08}));shadow.computeLineDistances();scene.add(shadow);
+  // city lights
+  const city=(sx,sy,n,r)=>{const c=S(sx,sy),out=[];for(let i=0;i<n;i++){const a=Math.random()*6.283,d=Math.pow(Math.random(),1.6)*r,x=c.x+Math.cos(a)*d,z=c.z+Math.sin(a)*d;out.push(x,H(x,z)+.03,z)}return out};
+  const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute([...city(262,40,90,.32),...city(214,290,70,.26),...city(372,588,40,.18),...city(222,280,20,.1)],3));
+  scene.add(new THREE.Points(cg,new THREE.PointsMaterial({size:.13,map:glowTex,color:new THREE.Color(1,.72,.38),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));
+  // clouds drifting above the route
+  const clouds=Array.from({length:9},()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,color:0xa4afc6,transparent:true,opacity:.06,depthWrite:false}));s.position.set((Math.random()-.5)*11,1.9+Math.random()*.8,(Math.random()-.5)*12);s.scale.set(4+Math.random()*3,2+Math.random(),1);scene.add(s);return s});
+  // jump marker, shock ring, parachute
+  const jp=A[NA],jg=new THREE.Vector3(jp.x,H(jp.x,jp.z),jp.z);
+  const mark=new THREE.Group();scene.add(mark);
+  mark.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([jp,jg]),new THREE.LineBasicMaterial({color:hdr(2.5,.3,.25)})));
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.12,.16,48),new THREE.MeshBasicMaterial({color:hdr(3,.35,.3),transparent:true,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.copy(jg).y+=.02;mark.add(ring);
+  const wave=new THREE.Mesh(new THREE.RingGeometry(.2,.24,64),new THREE.MeshBasicMaterial({color:hdr(4,.5,.4),transparent:true,side:THREE.DoubleSide,depthWrite:false}));wave.rotation.x=-Math.PI/2;wave.position.copy(jp);scene.add(wave);
+  const chute=new THREE.Group();const can=new THREE.Mesh(new THREE.SphereGeometry(.13,18,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xEDE7DA,side:THREE.DoubleSide,emissive:0x3a3528}));can.scale.y=.6;chute.add(can);
+  const cords=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2;cords.push(new THREE.Vector3(Math.cos(a)*.13,0,Math.sin(a)*.13),new THREE.Vector3(0,-.19,0))}
+  chute.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(cords),new THREE.LineBasicMaterial({color:0xBDB7AB})));scene.add(chute);
+  // plane and two jets with fading trails
+  const plane=new THREE.Group(),pm=lineArt727(build727({light:true,gear:1}));pm.g.scale.setScalar(.075);pm.g.rotation.y=-Math.PI/2;plane.add(pm.g);scene.add(plane);
+  const TR=46,jets=[0,1].map(()=>{const j=new THREE.Mesh(new THREE.ConeGeometry(.045,.22,5).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:0x9aa2b3,metalness:.6,roughness:.4}));scene.add(j);
+    const tg=new THREE.BufferGeometry(),tp=new Float32Array(TR*3),tc2=new Float32Array(TR*3);for(let i=0;i<TR;i++){const k=1-i/TR;tc2.set([.55*k+.07,.6*k+.08,.7*k+.12],i*3)}
+    tg.setAttribute('position',new THREE.BufferAttribute(tp,3));tg.setAttribute('color',new THREE.BufferAttribute(tc2,3));const tl=new THREE.Line(tg,new THREE.LineBasicMaterial({vertexColors:true}));scene.add(tl);return {j,tp,tg,tl,init:false}});
+  const R=600,rg=new THREE.BufferGeometry(),rp=new Float32Array(R*6);
+  for(let i=0;i<R;i++){const x=(Math.random()-.5)*11,y=Math.random()*4,z=(Math.random()-.5)*13;rp.set([x,y,z,x+.03,y+.18,z],i*6)}
+  rg.setAttribute('position',new THREE.BufferAttribute(rp,3));scene.add(new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0x9aa6c0,transparent:true,opacity:.26})));
+  const L={sea:label(box,'Seattle · 7:40 PM'),pdx:label(box,'Portland','dim'),reno:label(box,'Reno · landed empty'),jump:label(box,'8:13 PM · the bump','red')};
+  const at=f=>f<=jf?cA.getPoint(Math.max(0,f/jf)):cB.getPoint(Math.min(1,(f-jf)/(1-jf)));
+  const tmp=new THREE.Vector3(),ahead=new THREE.Vector3(),side=new THREE.Vector3(),camP=new THREE.Vector3(),camT=new THREE.Vector3(),fP=jp.clone().add(new THREE.Vector3(1.7,2.3,3.1)),m={x:0,y:0};
+  const pdx=S(214,290);pdx.y=H(pdx.x,pdx.z);
+  return {update(dt,t,w,h){follow(m,dt);const f=ss(st.focus);
+    camP.set(Math.sin(t*.12)*1.1+m.x*1.3,8.6-m.y*.8,10.6).lerp(fP,f);camT.set(0,0,.5).lerp(jp,f);camera.position.copy(camP);camera.lookAt(camT);
+    for(let i=0;i<R;i++){let y=rp[i*6+1]-dt*6;if(y<0)y+=4;rp[i*6+1]=y;rp[i*6+4]=y+.18}rg.attributes.position.needsUpdate=true;
+    for(const c of clouds){c.position.x+=dt*.18;if(c.position.x>6)c.position.x-=12}
+    const pa=Math.min(1,st.p/jf),pb=Math.max(0,(st.p-jf)/(1-jf));
+    for(const [tt,f2,n2] of[[tA,pa,160],[tB,pb,240]]){const c2=Math.floor(f2*n2)*48;tt.geometry.setDrawRange(0,c2);tt.userData.glow.geometry.setDrawRange(0,c2)}
+    shadow.geometry.setDrawRange(0,Math.floor(st.p*(shadowPts.length-1))+1);
+    plane.visible=st.p>0;if(plane.visible){tmp.copy(at(st.p));ahead.copy(at(Math.min(1,st.p+.004)));plane.position.copy(tmp);if(ahead.distanceTo(tmp)>1e-4)plane.lookAt(ahead)}pm.blink(t);
+    jets.forEach((J,k)=>{const fr=st.p-.035-k*.025;J.j.visible=J.tl.visible=st.p>0&&fr>0;if(!J.j.visible){J.init=false;return}
+      tmp.copy(at(fr));ahead.copy(at(Math.min(1,fr+.004)));side.subVectors(ahead,tmp).cross(THREE.Object3D.DEFAULT_UP).normalize().multiplyScalar(k?-.17:.17);
+      J.j.position.copy(tmp).add(side);J.j.position.y+=.08;J.j.lookAt(ahead.add(side).setY(ahead.y+.08));
+      if(!J.init){for(let i=0;i<TR;i++)J.j.position.toArray(J.tp,i*3);J.init=true}
+      J.tp.copyWithin(3,0,(TR-1)*3);J.j.position.toArray(J.tp,0);J.tg.attributes.position.needsUpdate=true});
+    mark.visible=st.mark>0;mark.scale.setScalar(Math.max(.001,st.mark));ring.scale.setScalar(1+((t*.8)%1)*2.4);ring.material.opacity=1-((t*.8)%1);
+    wave.visible=st.wave>0&&st.wave<1;wave.scale.setScalar(1+st.wave*9);wave.material.opacity=1-st.wave;
+    chute.visible=st.chute>0&&st.chute<1;chute.position.lerpVectors(jp,jg,st.chute);chute.position.x+=Math.sin(st.chute*5)*.07;chute.position.y+=.2;chute.rotation.z=Math.sin(t*2)*.12;
+    toScreen(A[0].clone().add(new THREE.Vector3(.15,.12,0)),camera,w,h,L.sea);toScreen(pdx,camera,w,h,L.pdx);
+    toScreen(Bp[NB].clone().add(new THREE.Vector3(.15,.1,0)),camera,w,h,L.reno);toScreen(jp.clone().add(new THREE.Vector3(.2,.15,0)),camera,w,h,L.jump);
+    L.jump.style.opacity=st.mark;L.reno.style.opacity=.35+.65*(st.p>.98);L.sea.style.opacity=L.pdx.style.opacity=1-f*.85}};
+ },{});
+ if(api){$('#jump').classList.add('has3d');
+  T.jump.to(st,{p:jf,duration:2.2,ease:'power1.inOut'},.7).to(st,{focus:1,duration:1,ease:'power2.inOut'},2.1)
+    .to(st,{mark:1,duration:.5,ease:'back.out(2)'},2.9).to(st,{wave:1,duration:1.3,ease:'power2.out'},2.9)
+    .to(st,{chute:1,duration:2.8,ease:'power1.out'},3).to(st,{p:1,duration:2.6,ease:'power1.inOut'},3.4)
+    .to(st,{focus:0,duration:1.6,ease:'power2.inOut'},4.9)}}
+
+/* C · slide 8: the Columbia riverbank at dusk. Three pits are dug into the sand and three rotting bundles of $20s come up;
+   an FBI scan line sweeps across them and each bundle lights up as its serial numbers match */
+{const box=$('#bills3d');const st={dig:0,scan:0,tags:0};
+ const api=box&&innerWidth>860&&stage(box,(scene,camera)=>{
+  camera.fov=30;
+  scene.add(new THREE.HemisphereLight(0xffe6c8,0x1c160f,.55));
+  const sun=new THREE.DirectionalLight(0xffc489,2.5);sun.position.set(-9,4.5,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,1024);
+  Object.assign(sun.shadow.camera,{left:-8,right:8,top:5,bottom:-5,near:1,far:30});sun.shadow.bias=-.0006;sun.shadow.radius=3;scene.add(sun);
+  const fadeTex=canvasTex(8,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#000');g.addColorStop(.4,'#000');g.addColorStop(.64,'#fff');g.addColorStop(1,'#fff');x.fillStyle=g;x.fillRect(0,0,w,h)},false);
+  const sandTex=canvasTex(512,512,(x,w,h)=>{x.fillStyle='#866c4b';x.fillRect(0,0,w,h);
+    for(let i=0;i<30000;i++){x.fillStyle=Math.random()<.5?'rgba(60,44,26,.28)':'rgba(240,220,180,.22)';x.fillRect(Math.random()*w,Math.random()*h,1.6,1.6)}
+    for(let i=0;i<16;i++){const cx=Math.random()*w,cy=Math.random()*h,r=30+Math.random()*90,g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(50,36,20,.2)');g.addColorStop(1,'rgba(50,36,20,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}});
+  sandTex.wrapS=sandTex.wrapT=THREE.RepeatWrapping;sandTex.repeat.set(5,2);
+  const sg=new THREE.PlaneGeometry(22,8,240,90);sg.rotateX(-Math.PI/2);
+  const sp=sg.attributes.position,base=new Float32Array(sp.count);
+  for(let i=0;i<sp.count;i++){const x=sp.getX(i),z=sp.getZ(i);base[i]=Math.sin(x*.7+z*.3)*.05+Math.sin(x*2.3-z*1.9)*.018-Math.max(0,-z-1.4)*.22}
+  const sand=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({map:sandTex,bumpMap:sandTex,bumpScale:1.2,roughness:.95,alphaMap:fadeTex,transparent:true}));
+  sand.receiveShadow=true;scene.add(sand);
+  // the river behind, catching the low sun
+  const wg=new THREE.PlaneGeometry(26,6,64,12);wg.rotateX(-Math.PI/2);const wp=wg.attributes.position,wy=new Float32Array(wp.count);
+  const water=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({color:0x0b0f14,metalness:.35,roughness:.3,alphaMap:fadeTex,transparent:true,opacity:.45}));water.position.set(0,-.3,-5);scene.add(water);
+  const glints=Array.from({length:0},()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffc070,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));s.position.set(-7+Math.random()*7,-.25,-3.2-Math.random()*2.5);s.scale.set(.5,.08,1);s.userData.ph=Math.random()*9;scene.add(s);return s});
+  // pits: x, z
+  const P=[[-2.35,1.75],[0,2.3],[2.35,1.65]],digs=[0,0,0];let last='';
+  const shape=()=>{for(let i=0;i<sp.count;i++){const x=sp.getX(i),z=sp.getZ(i);let y=base[i];
+      for(let k=0;k<3;k++){const d=digs[k];if(!d)continue;const dx=(x-P[k][0])/1.25,dz=(z-P[k][1])/.85,r2=dx*dx+dz*dz,r=Math.sqrt(r2);
+        y+=-.66*d*Math.exp(-r2*2.4)+.17*d*Math.exp(-((r-1.08)**2)*12)}
+      sp.setY(i,y)}sp.needsUpdate=true;sg.computeVertexNormals()};
+  // a rotting bundle: aged bill on top, paper edges on the sides, two perished rubber bands
+  const billTex=canvasTex(512,236,(x,W,H)=>{x.fillStyle='#a6a98a';x.fillRect(0,0,W,H);
+    x.strokeStyle='#45563f';x.lineWidth=7;x.strokeRect(8,8,W-16,H-16);x.lineWidth=1.5;x.strokeRect(22,22,W-44,H-44);
+    x.fillStyle='#8f9478';x.beginPath();x.ellipse(W/2,H/2,58,80,0,0,7);x.fill();x.strokeStyle='#45563f';x.lineWidth=3;x.stroke();
+    x.fillStyle='rgba(55,70,50,.55)';x.beginPath();x.ellipse(W/2,H/2-14,26,32,0,0,7);x.fill();
+    x.fillStyle='#3b4a36';x.font='bold 52px Georgia,serif';x.fillText('20',30,72);x.fillText('20',W-88,H-30);x.font='600 17px Georgia,serif';x.textAlign='center';x.fillText('TWENTY DOLLARS',W/2,H-30);
+    x.font='500 15px monospace';x.fillStyle='#5b3a2a';x.fillText('L 0'+(Math.random()*1e7|0)+' A',W*.74,62);
+    for(let i=0;i<40;i++){const cx=Math.random()*W,cy=Math.random()*H,r=6+Math.random()*40,g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(70,45,20,'+(.25+Math.random()*.35)+')');g.addColorStop(1,'rgba(70,45,20,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+    for(let i=0;i<3000;i++){x.fillStyle='rgba(40,30,15,'+Math.random()*.18+')';x.fillRect(Math.random()*W,Math.random()*H,2,2)}
+    const v=x.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,W*.6);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(60,40,15,.6)');x.fillStyle=v;x.fillRect(0,0,W,H)});
+  const edgeTex=canvasTex(256,64,(x,W,H)=>{x.fillStyle='#8a8466';x.fillRect(0,0,W,H);
+    for(let i=0;i<H;i+=2){x.fillStyle='rgba('+(50+Math.random()*50|0)+','+(45+Math.random()*35|0)+',28,'+(.25+Math.random()*.45)+')';x.fillRect(0,i,W,1)}
+    for(let i=0;i<10;i++){const cx=Math.random()*W,r=10+Math.random()*30,g=x.createRadialGradient(cx,H/2,0,cx,H/2,r);g.addColorStop(0,'rgba(60,40,18,.5)');g.addColorStop(1,'rgba(60,40,18,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}});
+  const sideM=new THREE.MeshStandardMaterial({map:edgeTex,roughness:.95}),bandM=new THREE.MeshStandardMaterial({color:0x4d2418,roughness:.55});
+  const bundles=P.map((p,k)=>{const g=new THREE.Group();
+    const top=new THREE.MeshStandardMaterial({map:billTex,roughness:.88,emissive:0xffb347,emissiveMap:billTex,emissiveIntensity:0});
+    const b=new THREE.Mesh(new THREE.BoxGeometry(.92,.2,.42),[sideM,sideM,top,sideM,sideM,sideM]);b.castShadow=b.receiveShadow=true;g.add(b);
+    for(const bx of[-.2,.24]){const band=new THREE.Mesh(new THREE.BoxGeometry(.06,.212,.432),bandM);band.position.x=bx;band.castShadow=true;g.add(band)}
+    g.position.set(p[0],-.45,p[1]);g.rotation.set(0,(k-1)*-.3+.12,(k-1)*.06);scene.add(g);return {g,top,y0:-.45}});
+  // flying sand
+  const NP=210,pg=new THREE.BufferGeometry(),pp=new Float32Array(NP*3).fill(-50);pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  scene.add(new THREE.Points(pg,new THREE.PointsMaterial({color:0xcaa978,size:.07,map:glowTex,transparent:true,depthWrite:false})));
+  const pd=Array.from({length:NP},(_,i)=>({k:i%3,ph:Math.random(),a:Math.random()*Math.PI*2,v:.8+Math.random()*1.6,u:2.2+Math.random()*1.6}));
+  // the FBI scan: an amber light curtain that sweeps along the bank
+  const curtTex=canvasTex(64,256,(x,w,h)=>{const g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,'rgba(255,200,110,.9)');g.addColorStop(.25,'rgba(255,170,70,.35)');g.addColorStop(1,'rgba(255,160,60,0)');x.fillStyle=g;x.fillRect(0,0,w,h);const s=x.createLinearGradient(0,0,w,0);x.globalCompositeOperation='destination-in';s.addColorStop(0,'rgba(0,0,0,0)');s.addColorStop(.5,'#000');s.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=s;x.fillRect(0,0,w,h)});
+  const curtain=new THREE.Mesh(new THREE.PlaneGeometry(.5,1.8),new THREE.MeshBasicMaterial({map:curtTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  curtain.rotation.y=Math.PI/2;const curtains=[0,1,2,3].map(i=>{const c=curtain.clone();c.position.z=.2+i*.5;c.position.y=.9;scene.add(c);return c});
+  const scanL=new THREE.PointLight(0xffaa55,0,4,1.6);scene.add(scanL);
+  const tags=bundles.map(()=>label(box,'✓ Serials match','am'));
+  const m={x:0,y:0},v=new THREE.Vector3();
+  return {update(dt,t,w,h){follow(m,dt,2);
+    camera.position.set(m.x*.5+Math.sin(t*.07)*.25,2.7-m.y*.15,9.5);camera.lookAt(0,1.3,0);
+    const D=st.dig*1.6;for(let k=0;k<3;k++)digs[k]=Math.min(1,Math.max(0,D-k*.3));
+    const key=digs.map(d=>d.toFixed(3)).join();if(key!==last){last=key;shape()}
+    bundles.forEach((b,k)=>{const d=ss(digs[k]);b.g.position.y=b.y0+.4*d;b.g.visible=digs[k]>0});
+    for(let i=0;i<NP;i++){const p=pd[i],d=digs[p.k];if(!(d>0&&d<1)){pp[i*3+1]=-50;continue}
+      const tau=((t*1.2+p.ph)%1)*.75;const y=-.2+p.u*tau-4.9*tau*tau;
+      pp.set([P[p.k][0]+Math.cos(p.a)*p.v*tau,y<-.3?-50:y,P[p.k][1]+Math.sin(p.a)*p.v*tau*.5],i*3)}
+    pg.attributes.position.needsUpdate=true;
+    for(let i=0;i<wp.count;i++)wp.setY(i,Math.sin(wp.getX(i)*1.3+t*1.1)*.03+Math.cos(wp.getZ(i)*2+t*.8)*.025);wp.needsUpdate=true;wg.computeVertexNormals();
+    for(const g of glints)g.material.opacity=Math.max(0,Math.sin(t*1.7+g.userData.ph))**6*.8;
+    const sx=-5.2+st.scan*10.4,on=st.scan>0&&st.scan<1;curtains.forEach(c=>{c.visible=on;c.position.x=sx});scanL.position.set(sx,.7,1.4);scanL.intensity=on?3.5:0;
+    bundles.forEach((b,k)=>{const bx=b.g.position.x,pass=sx-bx;b.top.emissiveIntensity=(st.scan>0&&pass>0?.18:0)+(on?Math.exp(-((pass/.45)**2))*1.1:0)});
+    tags.forEach((el,k)=>{const o=Math.min(1,Math.max(0,st.tags*3-k));el.style.opacity=o;v.copy(bundles[k].g.position);v.y+=.45;toScreen(v,camera,w,h,el)})}};
+ },{env:.4,shadows:true,full:true});
+ if(api){$('#money').classList.add('has3d');
+  T.money.to(st,{dig:1,duration:2.6,ease:'power1.inOut'},.3).to(st,{scan:1,duration:1.4,ease:'none'},3).to(st,{tags:1,duration:.9,ease:'none'},4.1)}}
+
+/* E · slide 3: Cooper's briefcase on the tray table. The lid opens a little and a warm glow shows the red sticks,
+   the wires and the battery; his cigarette smokes in the armrest ashtray */
+{const box=$('#case3d');const st={in:0,lid:0,glow:0};
+ const api=box&&stage(box,(scene,camera,{renderer})=>{
+  camera.fov=32;const renderer_el=renderer.domElement;
+  scene.add(new THREE.HemisphereLight(0xc9d2e6,0x120e0a,.6));
+  const key=new THREE.SpotLight(0xffe2bd,90,30,.6,.65,2);key.position.set(-3,6.5,4.5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0005;key.shadow.radius=4;scene.add(key,key.target);
+  const rim=new THREE.DirectionalLight(0x8ea6dc,1.1);rim.position.set(4,3,-5);scene.add(rim);
+  const add=(p,g,mat,x,y,z)=>{const o=new THREE.Mesh(g,mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+  // cabin: tray table, the wall with two oval windows (dusk outside)
+  add(scene,new THREE.BoxGeometry(7.5,.12,4.6),new THREE.MeshStandardMaterial({color:0x33353c,roughness:.42}),0,-.06,0);
+  const wall=new THREE.Mesh(new THREE.PlaneGeometry(12,5),new THREE.MeshStandardMaterial({color:0x1d1f26,roughness:.9}));wall.position.set(0,1.6,-2.5);wall.receiveShadow=true;scene.add(wall);
+  const winTex=canvasTex(96,144,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2a3550');g.addColorStop(.7,'#6f7fa0');g.addColorStop(1,'#c99a6a');x.fillStyle=g;x.fillRect(0,0,w,h)});
+  const wins=[-2.3,2.1].map(x=>{const wm=new THREE.Mesh(new THREE.CircleGeometry(.42,32).scale(.72,1,1),new THREE.MeshBasicMaterial({map:winTex}));wm.position.set(x,1.25,-2.48);scene.add(wm);
+    const fr=new THREE.Mesh(new THREE.RingGeometry(.42,.52,32).scale(.72,1,1),new THREE.MeshStandardMaterial({color:0x2c2f37,roughness:.5}));fr.position.set(x,1.25,-2.47);scene.add(fr);return wm});
+  // leather, brass, red lining
+  const noise=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#808080';x.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const c=95+Math.random()*70|0;x.fillStyle='rgb('+c+','+c+','+c+')';x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}},false);
+  noise.wrapS=noise.wrapT=THREE.RepeatWrapping;noise.repeat.set(3,3);
+  const leather=new THREE.MeshStandardMaterial({color:0x3b2416,roughness:.48,bumpMap:noise,bumpScale:.8});
+  const brass=new THREE.MeshStandardMaterial({color:0xcaa35c,metalness:1,roughness:.28});
+  const lining=new THREE.MeshStandardMaterial({color:0x5c1513,roughness:.95});
+  const cs=new THREE.Group();scene.add(cs);const W=3.2,D=2.1,H=.46,T=.06,LH=.2;
+  add(cs,new THREE.BoxGeometry(W,T,D),leather,0,T/2,0);
+  add(cs,new THREE.BoxGeometry(W,H,T),leather,0,H/2,D/2-T/2);add(cs,new THREE.BoxGeometry(W,H,T),leather,0,H/2,-D/2+T/2);
+  add(cs,new THREE.BoxGeometry(T,H,D),leather,W/2-T/2,H/2,0);add(cs,new THREE.BoxGeometry(T,H,D),leather,-W/2+T/2,H/2,0);
+  add(cs,new THREE.PlaneGeometry(W-2*T,D-2*T).rotateX(-Math.PI/2),lining,0,T+.002,0);
+  for(const x of[-.95,.95]){add(cs,new THREE.BoxGeometry(.24,.12,.05),brass,x,H-.04,D/2+.02);add(cs,new THREE.BoxGeometry(.06,.04,.06),brass,x,H-.1,D/2+.04)}
+  const handle=add(cs,new THREE.TorusGeometry(.32,.05,10,28,Math.PI),leather,0,H*.5,D/2);handle.rotation.x=Math.PI/2;
+  for(const x of[-.32,.32])add(cs,new THREE.BoxGeometry(.1,.08,.05),brass,x,H*.5,D/2+.02);
+  const hinge=new THREE.Group();hinge.position.set(0,H,-D/2);cs.add(hinge);
+  add(hinge,new THREE.BoxGeometry(W,T,D),leather,0,LH-T/2,D/2);
+  add(hinge,new THREE.BoxGeometry(W,LH,T),leather,0,LH/2,D-T/2);add(hinge,new THREE.BoxGeometry(W,LH,T),leather,0,LH/2,T/2);
+  add(hinge,new THREE.BoxGeometry(T,LH,D),leather,W/2-T/2,LH/2,D/2);add(hinge,new THREE.BoxGeometry(T,LH,D),leather,-W/2+T/2,LH/2,D/2);
+  add(hinge,new THREE.PlaneGeometry(W-2*T,D-2*T).rotateX(Math.PI/2),lining,0,LH-T-.002,D/2);
+  for(const x of[-.95,.95])add(hinge,new THREE.BoxGeometry(.24,.08,.05),brass,x,.05,D+.02);
+  // inside: six red sticks taped together, a battery, three wires
+  const stickM=new THREE.MeshStandardMaterial({color:0xb2271d,roughness:.55,emissive:0x5a0d06,emissiveIntensity:0});
+  const tapeM=new THREE.MeshStandardMaterial({color:0x111214,roughness:.35});
+  for(let i=0;i<6;i++){const s=add(cs,new THREE.CylinderGeometry(.12,.12,1.5,20),stickM,-1.25+i*.25,T+.125,.05);s.rotation.x=Math.PI/2}
+  for(const z of[-.38,.48])add(cs,new THREE.BoxGeometry(1.56,.27,.1),tapeM,-.625,T+.13,z);
+  add(cs,new THREE.BoxGeometry(.85,.34,.6),new THREE.MeshStandardMaterial({color:0x23262d,roughness:.45,metalness:.2}),.85,T+.17,.15);
+  add(cs,new THREE.BoxGeometry(.86,.07,.61),brass,.85,T+.27,.15);
+  for(const x of[.65,1.05])add(cs,new THREE.CylinderGeometry(.05,.05,.08,12),brass,x,T+.38,.15);
+  const wire=(pts,c)=>add(cs,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),48,.022,8),new THREE.MeshStandardMaterial({color:c,roughness:.4}),0,0,0);
+  wire([[-1.25,.3,-.55],[-.9,.52,-.75],[0,.55,-.6],[.6,.5,-.1],[.65,.46,.15]],0xe0a43a);
+  wire([[-.5,.3,-.55],[-.1,.48,-.3],[.6,.56,-.05],[1.05,.5,.08],[1.05,.46,.15]],0xe86a5e);
+  wire([[-.75,.3,.75],[-.3,.44,.88],[.3,.38,.72],[.62,.3,.45]],0xe0a43a);
+  const glowL=new THREE.PointLight(0xff6a33,0,3.2,2);glowL.position.set(-.2,.6,.2);cs.add(glowL);
+  // ashtray and a lit cigarette
+  const chrome=new THREE.MeshStandardMaterial({color:0xa0a6ae,metalness:1,roughness:.22});
+  add(scene,new THREE.CylinderGeometry(.36,.4,.1,40),chrome,2.6,.05,1.15);add(scene,new THREE.CylinderGeometry(.3,.3,.02,40),new THREE.MeshStandardMaterial({color:0x2a2a2c,roughness:.9}),2.6,.1,1.15);
+  const cig=new THREE.Group();cig.position.set(2.6,.14,1.15);cig.rotation.set(0,-.7,.06);scene.add(cig);
+  add(cig,new THREE.CylinderGeometry(.033,.033,.55,14).rotateZ(Math.PI/2),new THREE.MeshStandardMaterial({color:0xefece4,roughness:.7}),.38,0,0);
+  add(cig,new THREE.CylinderGeometry(.034,.034,.18,14).rotateZ(Math.PI/2),new THREE.MeshStandardMaterial({color:0xc58a46,roughness:.6}),.02,0,0);
+  add(cig,new THREE.CylinderGeometry(.031,.031,.07,14).rotateZ(Math.PI/2),new THREE.MeshStandardMaterial({color:0x6e6b66,roughness:1}),.69,0,0);
+  const ember=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff7a2a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));ember.position.set(.73,0,0);cig.add(ember);
+  const tip=new THREE.Vector3();
+  const puffs=Array.from({length:18},(_,i)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,color:0xd5d8e0,transparent:true,opacity:0,depthWrite:false}));scene.add(s);return {s,life:i/18,sp:.7+Math.random()*.5,ph:Math.random()*6}});
+  const lbl=[['Red sticks',[-.62,.62,.35],'red'],['Wires',[.05,.75,-.6],'am'],['Battery',[.85,.62,.15],'']].map(([t,p,c])=>({el:label(box,t,c),p:new THREE.Vector3(...p)}));
+  const m={x:0,y:0},v=new THREE.Vector3();
+  return {update(dt,t,w,h){follow(m,dt,2.5);
+    const i=ss(st.in);renderer_el.style.opacity=i;
+    camera.position.set(m.x*.5,3.1-m.y*.3,5.4);camera.lookAt(0,.45,0);
+    cs.position.y=(1-i)*.6;cs.rotation.y=-.12+m.x*.7+Math.sin(t*.35)*.22+(1-i)*1.2;cs.rotation.x=m.y*.12;
+    hinge.rotation.x=-ss(st.lid)*.78;
+    const g=st.glow*(.88+.12*Math.sin(t*7)*Math.sin(t*3.1));glowL.intensity=g*5;stickM.emissiveIntensity=g*.9;
+    ember.scale.setScalar(.16+.04*Math.sin(t*2.3));ember.material.opacity=.7+.3*Math.sin(t*2.3);
+    for(const wm of wins)wm.material.color.setScalar(.75+.05*Math.sin(t*.5));
+    ember.getWorldPosition(tip);
+    for(const p of puffs){p.life+=dt*.14*p.sp;if(p.life>1)p.life-=1;const L=p.life;
+      p.s.position.set(tip.x-L*.35+Math.sin(L*5+p.ph+t*.6)*.22*L,tip.y+.05+L*2.4,tip.z-L*.5);
+      p.s.scale.setScalar(.22+L*1.5);p.s.material.opacity=Math.sin(Math.PI*Math.min(1,L*1.15))*.5*(1-L*.4);p.s.material.rotation=L*2+p.ph}
+    cs.updateMatrixWorld();
+    for(const l of lbl){l.el.style.opacity=st.glow;toScreen(cs.localToWorld(v.copy(l.p)),camera,w,h,l.el)}}};
+ },{env:.35,shadows:true});
+ if(api){$('#note').classList.add('has3d');
+  T.note.to(st,{in:1,duration:1.2,ease:'power2.out'},.3).to(st,{lid:1,duration:1.6,ease:'power2.inOut'},3.4).to(st,{glow:1,duration:1},3.9)}}
+
+/* F · slide 10: the tie and the parachute are drawn line by line in 3D while they turn, then fill in;
+   a magnifier finds the specks of titanium on the tie */
+{const st={draw:0,fill:0,lens:0,cdraw:0,cfill:0};
+ const lightUp=scene=>{const k=new THREE.DirectionalLight(0xfff0dc,2.2);k.position.set(2,3,4);scene.add(k,new THREE.HemisphereLight(0xc8d0e0,0x111111,.6))};
+ const tie=$('#tie3d')&&stage($('#tie3d'),(scene,camera)=>{
+  camera.fov=30;camera.position.set(0,0,6.2);lightUp(scene);
+  const S=[[80,20],[120,20],[128,52],[112,66],[140,236],[100,284],[60,236],[88,66],[72,52],[80,20]].map(([X,Y])=>new THREE.Vector2((X-100)/100,-(Y-150)/100));
+  const dense=[];for(let i=0;i<S.length-1;i++){const a=S[i],b=S[i+1],n=Math.max(2,Math.ceil(a.distanceTo(b)*40));for(let j=0;j<n;j++)dense.push(a.clone().lerp(b,j/n))}dense.push(S[0].clone());
+  const lm=new THREE.LineBasicMaterial({color:0xe0a43a,transparent:true});
+  const grp=new THREE.Group();scene.add(grp);
+  const outline=z=>{const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(dense.map(p=>new THREE.Vector3(p.x,p.y,z))),lm);grp.add(l);return l};
+  const front=outline(.05),back=outline(-.05);
+  const knot=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.12,.84,.052),new THREE.Vector3(.12,.84,.052)]),lm);grp.add(knot);
+  const eg=new THREE.ExtrudeGeometry(new THREE.Shape(S.slice(0,-1)),{depth:.06,bevelEnabled:true,bevelThickness:.015,bevelSize:.015,bevelSegments:2});eg.translate(0,0,-.03);
+  const stripe=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#17181d';x.fillRect(0,0,w,h);x.strokeStyle='rgba(255,255,255,.06)';x.lineWidth=6;for(let i=-w;i<w*2;i+=22){x.beginPath();x.moveTo(i,0);x.lineTo(i+h,h);x.stroke()}});
+  stripe.wrapS=stripe.wrapT=THREE.RepeatWrapping;stripe.repeat.set(2,2);
+  const silk=new THREE.MeshStandardMaterial({map:stripe,roughness:.3,metalness:.2,transparent:true,opacity:0});grp.add(new THREE.Mesh(eg,silk));
+  const clip=new THREE.Mesh(new THREE.BoxGeometry(.3,.07,.04),new THREE.MeshStandardMaterial({color:0xb8bcc4,metalness:1,roughness:.3,transparent:true,opacity:0}));clip.position.set(0,1.22,-.06);grp.add(clip);
+  const inside=(x,y)=>{let c=false;for(let i=0,j=S.length-2;i<S.length-1;j=i++){const a=S[i],b=S[j];if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)c=!c}return c};
+  const sp=[];while(sp.length<46){const x=(Math.random()-.5)*.8,y=-1.2+Math.random()*1.9;if(inside(x,y))sp.push(new THREE.Vector3(x,y,.075))}
+  const sg=new THREE.BufferGeometry().setFromPoints(sp),sc=new Float32Array(sp.length*3);sg.setAttribute('color',new THREE.BufferAttribute(sc,3));
+  grp.add(new THREE.Points(sg,new THREE.PointsMaterial({size:.1,map:glowTex,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})));
+  const lens=new THREE.Group();scene.add(lens);
+  lens.add(new THREE.Mesh(new THREE.TorusGeometry(.36,.045,12,40),new THREE.MeshStandardMaterial({color:0xe0a43a,metalness:1,roughness:.25})));
+  lens.add(new THREE.Mesh(new THREE.CircleGeometry(.36,40),new THREE.MeshStandardMaterial({color:0xfff2d6,transparent:true,opacity:.12,roughness:0})));
+  const hdl=new THREE.Mesh(new THREE.CylinderGeometry(.05,.065,.6,12),new THREE.MeshStandardMaterial({color:0x2a1e14,roughness:.5}));hdl.position.set(.47,-.47,0);hdl.rotation.z=Math.PI/4;lens.add(hdl);
+  const wp=new THREE.Vector3(),tm={x:0,y:0};let spin=0;
+  return {update(dt,t){follow(tm,dt,2);const d=st.draw,n=dense.length;
+    front.geometry.setDrawRange(0,Math.ceil(n*d));back.geometry.setDrawRange(0,Math.ceil(n*Math.max(0,d*1.15-.15)));knot.visible=d>.92;
+    spin+=dt*.9*st.fill;grp.rotation.y=ss(d)*Math.PI*4+spin+tm.x*.8;grp.rotation.x=Math.sin(t*.6)*.08+tm.y*.2;
+    silk.opacity=st.fill;clip.material.opacity=st.fill;lm.opacity=1-st.fill*.8;
+    const L=st.lens;lens.visible=L>0;lens.position.set(Math.sin(t*.7)*.2+(1-L)*1.8,-.35+Math.sin(t*1.1)*.4-(1-L)*1.3,.6);
+    grp.updateMatrixWorld();
+    for(let i=0;i<sp.length;i++){wp.copy(sp[i]).applyMatrix4(grp.matrixWorld);const k=L*Math.max(0,1-Math.hypot(wp.x-lens.position.x,wp.y-lens.position.y)/.38)*(.75+.25*Math.sin(t*9+i))+st.fill*.07;
+      sc[i*3]=k*1.6;sc[i*3+1]=k*1.6;sc[i*3+2]=k*1.75}
+    sg.attributes.color.needsUpdate=true}};
+ },{env:.5});
+ const chute=$('#chute3d')&&stage($('#chute3d'),(scene,camera)=>{
+  camera.fov=30;camera.position.set(0,1.1,5.2);camera.lookAt(0,-.3,0);lightUp(scene);
+  const NG=16,P=(a,f)=>{const th=f*Math.PI/2;return new THREE.Vector3(Math.cos(a)*Math.sin(th),Math.cos(th)*.6,Math.sin(a)*Math.sin(th))},segs=[];
+  for(let g=0;g<NG;g++){const a=g/NG*Math.PI*2;for(let j=0;j<10;j++)segs.push([j/10*.45,P(a,j/10),P(a,(j+1)/10)])}
+  for(const f of[.35,.7,1])for(let g=0;g<NG*2;g++)segs.push([f*.45+.03,P(g/(NG*2)*Math.PI*2,f),P((g+1)/(NG*2)*Math.PI*2,f)]);
+  const conf=new THREE.Vector3(0,-1.5,0);
+  for(let g=0;g<NG;g++){const s=P(g/NG*Math.PI*2,1);for(let j=0;j<8;j++)segs.push([.5+j/8*.5,s.clone().lerp(conf,j/8),s.clone().lerp(conf,(j+1)/8)])}
+  segs.sort((u,v)=>u[0]-v[0]);
+  const lg=new THREE.BufferGeometry().setFromPoints(segs.flatMap(s=>[s[1],s[2]]));
+  const lm=new THREE.LineBasicMaterial({color:0xe0a43a,transparent:true});
+  const grp=new THREE.Group();scene.add(grp);grp.add(new THREE.LineSegments(lg,lm));
+  const gores=canvasTex(512,64,(x,W,H)=>{for(let i=0;i<16;i++){x.fillStyle=i%2?'#e2dccd':'#9c8f74';x.fillRect(i*W/16,0,W/16,H)}x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,H*.88,W,H*.12)});
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(1,32,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({map:gores,side:THREE.DoubleSide,roughness:.85,transparent:true,opacity:0,depthWrite:false}));dome.scale.y=.6;grp.add(dome);
+  const pack=new THREE.Mesh(new THREE.BoxGeometry(.22,.26,.12),new THREE.MeshStandardMaterial({color:0x4a4a3a,roughness:.8,transparent:true,opacity:0}));pack.position.copy(conf);grp.add(pack);
+  const cm={x:0,y:0};let spin=0;
+  return {update(dt,t){follow(cm,dt,2);const d=st.cdraw;lg.setDrawRange(0,Math.ceil(segs.length*d)*2);
+    spin+=dt*.8*st.cfill;grp.rotation.y=ss(d)*Math.PI*4+spin+cm.x*.8;grp.rotation.x=.12+Math.sin(t*.7)*.08+cm.y*.15;grp.position.y=Math.sin(t*.9)*.06*st.cfill;
+    dome.material.opacity=st.cfill*.9;pack.material.opacity=st.cfill;lm.opacity=1-st.cfill*.55}};
+ },{env:.5});
+ if(tie||chute){$('#clues').classList.add('has3d');
+  T.clues.to(st,{draw:1,duration:2.2,ease:'power1.inOut'},.5).to(st,{fill:1,duration:.9},2.6).to(st,{lens:1,duration:1,ease:'power2.out'},3.1)
+   .to(st,{cdraw:1,duration:2.6,ease:'power1.inOut'},.9).to(st,{cfill:1,duration:.9},3.4).from('#chute3d .q3d',{autoAlpha:0,y:8,duration:.6},3.9)}}
+
+/* D · slide 11: a rainy night forest under the moon; mist drifts, a striped parachute sinks into the trees, lightning */
+{const box=$('#forest3d');
+ const api=box&&stage(box,(scene,camera,{bloom})=>{
+  camera.fov=50;const bgc=new THREE.Color(0x121725),flashC=new THREE.Color(0x3a4460);scene.background=bgc.clone();scene.fog=new THREE.FogExp2(0x121725,.05);
+  const hemi=new THREE.HemisphereLight(0x4a5878,0x07080b,1.1);scene.add(hemi);
+  const moonL=new THREE.DirectionalLight(0xa9b8dc,2.2);moonL.position.set(8,12,-20);scene.add(moonL);
+  const moon=new THREE.Mesh(new THREE.SphereGeometry(1.6,32,16),new THREE.MeshBasicMaterial({color:hdr(2.4,2.5,2.8),fog:false}));moon.position.set(16,15,-60);scene.add(moon);
+  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x7d8cad,transparent:true,opacity:.55,depthWrite:false,fog:false}));halo.scale.setScalar(30);halo.position.copy(moon.position);scene.add(halo);
+  const sky=Array.from({length:6},(_,i)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,color:0x2a3142,transparent:true,opacity:.75,depthWrite:false,fog:false}));s.position.set(-10+i*9,13+Math.random()*5,-55);s.scale.set(22,9,1);scene.add(s);return s});
+  const gH=(x,z)=>Math.sin(x*.18)*.5+Math.cos(z*.15+x*.07)*.6;
+  const gg=new THREE.PlaneGeometry(140,140,90,90);gg.rotateX(-Math.PI/2);{const a=gg.attributes.position;for(let i=0;i<a.count;i++)a.setY(i,gH(a.getX(i),a.getZ(i)))}gg.computeVertexNormals();
+  scene.add(new THREE.Mesh(gg,new THREE.MeshStandardMaterial({color:0x0b0d10,roughness:1})));
+  const tmat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.95,flatShading:true});
+  const tiers=[new THREE.ConeGeometry(1,2.3,8).translate(0,1.6,0),new THREE.ConeGeometry(.78,2,8).translate(0,2.7,0),new THREE.ConeGeometry(.52,1.6,8).translate(0,3.7,0)];
+  const n=900,inst=tiers.map(g=>new THREE.InstancedMesh(g,tmat,n));const mx=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),s=new THREE.Vector3(),p=new THREE.Vector3(),col=new THREE.Color();let k=0;
+  while(k<n){const x=(Math.random()-.5)*80,z=-Math.random()*60+1;if(z>-9&&Math.abs(x)<10)continue;const sc=.7+Math.random()*1.1;
+    q.setFromEuler(e.set((Math.random()-.5)*.08,Math.random()*6,(Math.random()-.5)*.08));mx.compose(p.set(x,gH(x,z)-.1,z),q,s.set(sc,sc*(.85+Math.random()*.5),sc));
+    col.setHSL(.42+Math.random()*.12,.16+Math.random()*.12,.09+Math.random()*.06);inst.forEach(i=>{i.setMatrixAt(k,mx);i.setColorAt(k,col)});k++}
+  inst.forEach(i=>scene.add(i));
+  const mist=Array.from({length:16},()=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,color:0x5b6578,transparent:true,opacity:.1+Math.random()*.1,depthWrite:false}));sp.position.set((Math.random()-.5)*30,.6+Math.random()*1.6,-4-Math.random()*30);sp.scale.set(12+Math.random()*8,4+Math.random()*2,1);scene.add(sp);return sp});
+  const gores=canvasTex(512,64,(x,W,H)=>{for(let i=0;i<16;i++){x.fillStyle=i%2?'#e9e3d6':'#bdb5a3';x.fillRect(i*W/16,0,W/16,H)}x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,H*.85,W,H*.15)});
+  const chute=new THREE.Group();const can=new THREE.Mesh(new THREE.SphereGeometry(1,32,14,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({map:gores,side:THREE.DoubleSide,roughness:.8,emissive:0x2c2820}));can.scale.y=.55;chute.add(can);
+  const cords=[];for(let i=0;i<16;i++){const a=i/16*Math.PI*2;cords.push(new THREE.Vector3(Math.cos(a),0,Math.sin(a)),new THREE.Vector3(0,-1.7,0))}
+  chute.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(cords),new THREE.LineBasicMaterial({color:0x8e897e})));
+  const man=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.45,4,8),new THREE.MeshStandardMaterial({color:0x0e0f13}));man.position.y=-1.95;chute.add(man);
+  const bag=new THREE.Mesh(new THREE.BoxGeometry(.22,.2,.12),new THREE.MeshStandardMaterial({color:0x2a241a}));bag.position.set(.05,-2.05,.12);chute.add(bag);scene.add(chute);
+  const R=1600,rg=new THREE.BufferGeometry(),rp=new Float32Array(R*6);
+  for(let i=0;i<R;i++){const x=(Math.random()-.5)*26,y=Math.random()*14,z=-Math.random()*24+6;rp.set([x,y,z,x+.06,y+.45,z],i*6)}
+  rg.setAttribute('position',new THREE.BufferAttribute(rp,3));scene.add(new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xaab4cc,transparent:true,opacity:.24})));
+  let flash=0,seq=[];const m={x:0,y:0};
+  return {update(dt,t){follow(m,dt,1.5);
+    camera.position.set(Math.sin(t*.05)*.8+m.x*.7,1.8-m.y*.25,8-Math.sin(t*.04)*1.2);camera.lookAt(m.x*.5,2.7,-12);
+    for(let i=0;i<R;i++){let y=rp[i*6+1]-dt*14;if(y<0)y+=14;rp[i*6+1]=y;rp[i*6+4]=y+.45}rg.attributes.position.needsUpdate=true;
+    for(const sp of mist){sp.position.x+=dt*.25;if(sp.position.x>16)sp.position.x-=32}
+    for(const sp of sky){sp.position.x+=dt*.4;if(sp.position.x>34)sp.position.x-=54}
+    const c=(t%22)/16;chute.visible=c<1;chute.position.set(3.6+Math.sin(t*.4)*.6,11-c*9.6,-9+c*1.6);chute.rotation.set(Math.cos(t*.5)*.07,t*.15,Math.sin(t*.7)*.13);
+    if(!seq.length&&Math.random()<.003)seq=[1,.15,.05,.85,.3,0];if(seq.length&&Math.random()<.5)flash=seq.shift();flash*=.86;
+    hemi.intensity=1.1+flash*5;moonL.intensity=2.2+flash*4;scene.background.copy(bgc).lerp(flashC,flash);if(bloom)bloom.strength=.85+flash*.8}};
+ },{bg:0x121725,bloom:[.85,.6,.75],full:true});
+ if(api)$('#close').classList.add('has3d');}
+}
+
+
+/* ---------- interaction polish ---------- */
+// slides leave with a little depth: the content drifts up and fades as you scroll past
+secs.forEach(sec=>{const w=$('.wrap',sec);if(!w||sec.id==='cover')return;
+  gsap.to(w,{yPercent:-6,autoAlpha:.2,ease:'none',scrollTrigger:{trigger:sec,start:'bottom 80%',end:'bottom 5%',scrub:true}})});
+// paper cards tilt toward the pointer
+if(matchMedia('(pointer:fine)').matches){
+  $$('.file,.etag,.idcard').forEach(el=>{gsap.set(el,{transformPerspective:800});
+    const rx=gsap.quickTo(el,'rotationX',{duration:.6,ease:'power3'}),ry=gsap.quickTo(el,'rotationY',{duration:.6,ease:'power3'});
+    el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();ry(((e.clientX-r.left)/r.width-.5)*12);rx(-((e.clientY-r.top)/r.height-.5)*12)});
+    el.addEventListener('pointerleave',()=>{rx(0);ry(0)})});
+  // vote buttons are magnetic
+  $$('.vote button').forEach(b=>{const qx=gsap.quickTo(b,'x',{duration:.45,ease:'power3'}),qy=gsap.quickTo(b,'y',{duration:.45,ease:'power3'});
+    b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();qx((e.clientX-r.left-r.width/2)*.12);qy((e.clientY-r.top-r.height/2)*.3)});
+    b.addEventListener('pointerleave',()=>{qx(0);qy(0)});
+    b.addEventListener('click',()=>gsap.fromTo($('.pct',b),{scale:1.5},{scale:1,duration:.5,ease:'back.out(3)'}))});
+  // a faint warm light follows the pointer
+  const spot=document.createElement('div');spot.id='spot';document.body.appendChild(spot);
+  const sx=gsap.quickTo(spot,'x',{duration:.8,ease:'power3'}),sy=gsap.quickTo(spot,'y',{duration:.8,ease:'power3'});
+  addEventListener('pointermove',e=>{sx(e.clientX);sy(e.clientY)},{passive:true});
+}
+
+// play each slide's timeline once when it becomes the main thing on screen
+secs.forEach(sec=>ScrollTrigger.create({trigger:sec,start:'top 65%',once:true,onEnter:()=>T[sec.id].play()}));
+
+// parallax: part numerals and sketches move at their own speed
+$$('[data-parallax]').forEach(el=>gsap.fromTo(el,{yPercent:(+el.dataset.parallax)*60},{yPercent:-(+el.dataset.parallax)*60,ease:'none',scrollTrigger:{trigger:el.closest('.scr'),start:'top bottom',end:'bottom top',scrub:true}}));
+$$('.portrait .frame img').forEach(img=>gsap.fromTo(img,{yPercent:-4},{yPercent:4,ease:'none',scrollTrigger:{trigger:img.closest('.scr'),start:'top bottom',end:'bottom top',scrub:true}}));
+document.fonts?.ready.then(()=>ScrollTrigger.refresh());
+// ?play=N jumps to slide N and plays its animation at once (used for screenshots)
+{const q=/[?&]play=(\d+)/.exec(location.search);if(q){const sec=secs[Math.max(0,Math.min(N-1,+q[1]-1))];secs.forEach(x=>{if(x!==sec)x.style.display='none'});window.scrollTo(0,0);T[sec.id].play();if(/[?&]end/.test(location.search))T[sec.id].progress(1)}}
+}
+}
+</script>
+</body>
+</html>
